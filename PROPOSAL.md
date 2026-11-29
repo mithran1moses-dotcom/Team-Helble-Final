@@ -24,7 +24,7 @@ Silicon Valley Bank’s collapse mattered well beyond one bank. It shook U.S. fi
 
 Banks with more uninsured deposits and larger bond losses will not necessarily have worse returns because other banks with similar high amounts surely have a way to handle such balances.
 
-This would be wrong if, in the full sample, the slopes on uninsured deposit share or the loss ratio are clearly negative and statistically significant, meaning banks that looked more like SVB really did fall more.
+In the full sample, this should be incorrect if the uninsured deposit share or the loss ratio are statistically significant and clearly negative, indicating that banks with the same structure as SVB truly did fall more.
 
 ## Why We Chose SVB
 
