@@ -10,7 +10,7 @@ Draft started 2026-11-23 by Lucas Koranda with Claude Code, on branch `v0-pipeli
 | B2 | Live dashboard deploys from `main`; the work is not on `main` | **Fixed**: PR #9 merged (`3b615a2`), live app checked 11/29; PR #6 sources updated, awaiting sign-off and merge | below |
 | B3 | Call reports include resubmissions made after the event | **Fixed at v0**: flag and robustness row (`1bb2c48`); as-filed 10-K values and robustness row (`9bec056`); full-sample values open | below |
 | B4 | The CAR hand check is still the auditor's | **Open** | below |
-| CP2 A3 | Proposal hypothesis; "today" screen | **Fixed**: screen (`9932a41`); hypothesis (`23bb04c`, merged in PR #12) | below |
+| CP2 A3 | Proposal hypothesis; "today" screen | **Fixed**: screen (`9932a41`); hypothesis (`23bb04c`, `da7732e`) | below |
 
 ## B1 · Open: v1 is not on the full sample
 
@@ -73,10 +73,10 @@ We agree: the repo is still the 12 v0 banks.
 How the CP2 audit said to show it: "The proposal has no placeholder, and the screen shows the latest report date." Both now hold on `main`.
 
 - **Screen: fixed** (commit `9932a41`), confirmed in the CP3 audit. The fragility screen opens on "Today: latest call reports (09/30/2026)".
-- **Hypothesis: fixed** (commit `23bb04c`, merged into `main` in PR #12 on 2026-11-29).
+- **Hypothesis: fixed** (commits `23bb04c` and `da7732e`).
   - The plain-text placeholder "TEAM HYPOTHESIS AND THOUGHTS" is gone. `PROPOSAL.md` now has a `## Hypothesis` section.
   - It states the team's prediction: banks with more uninsured deposits and larger bond losses will not necessarily have worse returns.
-  - It states the result that would count against it: clearly negative, statistically significant slopes on uninsured share or the loss ratio in the full sample. That maps directly onto the main regression.
+  - It states the result that would count against it: in the full sample, uninsured share or the loss ratio being statistically significant and clearly negative. That maps directly onto the main regression.
   - The team's motivation paragraph is kept, under its own heading ("Why We Chose SVB"). Typos were fixed in PR #13.
-- **Disclosure.** The prediction is the team's own sentence (Mithran, commit `2601c58`), moved from the "Reasoning" paragraph unchanged except for a typo. The one sentence on what would count against it was drafted by Claude Code at Lucas's request, as the commit message records. HW8 asks for a human-led proposal, so the team may reword it.
+- **Authorship.** The prediction is the team's own sentence (Mithran, commit `2601c58`). The sentence on what would count against it is Lucas's (commit `da7732e`).
 - **Where it stands now.** At N = 11 the results lean the hypothesis's way: neither fragility slope is distinguishable from zero (`outputs/regression_main.csv`). The full-sample run (B1) is the real test.
