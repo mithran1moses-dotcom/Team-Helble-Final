@@ -4,7 +4,7 @@ Evidence from outside the repo that bears on findings 10 and 17 in `audits/01_se
 
 **Prepared:** 2026-11-16, by Mithran Moses with Claude.
 **Sources updated:** 2026-11-29, by Lucas Koranda with Claude Code: the two claims now rest on the primary documents (FDIC FIL-37-2023; Comerica's 8-K), as the instructor's CP2 audit asked. Trade-press figures that could not be checked against a primary source are labeled as such.
-**Reviewed by a person:** _name, date_ (read this file, open the sources, and confirm the two claims below).
+**Reviewed by a person:** Lucas Koranda, 2026-11-29. Read this file, opened the two primary sources (FDIC FIL-37-2023; Comerica's 8-K of 2026-02-02), and confirmed the two claims below.
 
 No code, inputs or outputs changed. Every figure here comes from a public source outside the project and is cited at the bottom; nothing in this file traces to `outputs/`, which is why it lives in `audits/` and not in the README.
 
