@@ -1,0 +1,6 @@
+Source: CRSP via WRDS (PostgreSQL), Python package wrds 3.5.0
+Tables: crsp.stocknames, crsp.dsf, crsp.dsedelist
+Window: 2022-01-01 to 2023-06-30
+Pulled: 2026-11-29
+PERMCOs: 314 from outputs/v1_sample_frame.csv (filters 1-3), plus SPY (PERMNO 84398)
+Rows: crsp.stocknames 330, crsp.dsf 117089, crsp.dsedelist 315
