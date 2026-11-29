@@ -3,6 +3,7 @@
 Evidence from outside the repo that bears on findings 10 and 17 in `audits/01_self_audit.md`.
 
 **Prepared:** 2026-11-16, by Mithran Moses with Claude.
+**Sources updated:** 2026-11-29, by Lucas Koranda with Claude Code: the two claims now rest on the primary documents (FDIC FIL-37-2023; Comerica's 8-K), as the instructor's CP2 audit asked. Trade-press figures that could not be checked against a primary source are labeled as such.
 **Reviewed by a person:** _name, date_ (read this file, open the sources, and confirm the two claims below).
 
 No code, inputs or outputs changed. Every figure here comes from a public source outside the project and is cited at the bottom; nothing in this file traces to `outputs/`, which is why it lives in `audits/` and not in the README.
@@ -13,11 +14,18 @@ Finding 10 says: the FFIEC bulk files downloaded in Nov 2026 show the latest ame
 
 It is no longer only plausible. The restatement wave is documented, dated, and large:
 
-- On **July 24, 2023** the FDIC issued a Financial Institution Letter telling banks that estimated uninsured deposits must include **intercompany deposits from subsidiaries** and **deposits collateralized by pledged assets**, and asking institutions that had incorrectly reduced their figures to amend their call reports.
-- By August 2023, **117 companies had restated their Q4 2022 uninsured deposit data**, a net decline of **$281.39 billion** from the originally filed values.
-- The largest single downward adjustment by dollar amount was **Bank of America, $125.34 billion**.
+- **Primary source.** On **July 24, 2023** the FDIC issued **FIL-37-2023**, "Estimated Uninsured Deposits Reporting Expectations". It says some banks had **incorrectly reduced** the uninsured deposits they reported on Schedule RC-O, in two ways:
+  - by netting out deposits collateralized by pledged assets;
+  - by excluding the intercompany deposit balances of subsidiaries.
 
-Q4 2022 is this project's measurement quarter and Bank of America is one of the 12 holding companies, so the exposure is direct rather than theoretical.
+  Banks that did so should **amend their call reports**, and they may revise up to three years or more. So corrections under the letter **raise** reported uninsured deposits.
+- **Secondary source, not verified.** S&P Global Market Intelligence reported that by August 2023, 117 companies had restated their Q4 2022 uninsured deposit data, by a net $281.39 billion. Weiss Ratings reported a $125.34 billion adjustment for Bank of America. Both describe these as **declines**, which is the opposite of what the FDIC letter would produce, and we could not open the underlying data. **Treat these three numbers as unverified, and do not cite them.**
+- **Our own bank-level check agrees with the FDIC letter's direction.** Compare each bank's 10-K, filed Feb 2023, with its current call report (`audits/amendments_check.md`, `outputs/asfiled_uninsured_comparison.csv`):
+  - uninsured deposits are now **27% higher for FITB** and **13% higher for KEY**;
+  - they moved less than 6% for PNC, TFC, WAL and ZION;
+  - BAC's 10-K figure uses a different scope, so it cannot confirm or refute the reported BAC adjustment.
+
+Q4 2022 is this project's measurement quarter, so the exposure is direct rather than theoretical.
 
 Two consequences:
 
@@ -32,7 +40,9 @@ The B2 plan for finding 10 is to check the POR file's "last updated" date for th
 1. Treat **July 24, 2023** as the date of interest alongside Mar 9, 2023. Amendments cluster after the FDIC letter, and an amendment that post-dates the letter is almost certainly a definitional restatement rather than a correction of a typo.
 2. For the six multi-subsidiary parents, check whether intercompany balances are now included on both sides of the sum. If they are, the v1 robustness check for finding 21 should also report a version that nets them out.
 
-**Status after this file:** finding 10 goes from "Plausible, not checked" to "Real at the industry level; not yet checked bank-by-bank for our 12." The bank-level check is still open and still due in v1.
+**Status after this file:** finding 10 went from "Plausible, not checked" to "Real at the industry level".
+
+**Update 2026-11-23:** the bank-by-bank check is now done (`audits/amendments_check.md`). The main bank of 9 of our 12 holding companies resubmitted its 12/31/2022 report after Mar 9, 2023, all after the FDIC letter. The data now carries a `resubmitted_after_event` flag, and there are two robustness rows (`specs_tried.md` #10–#11).
 
 ## 2. Why CMA is delisted (finding 17, and the PR #2 text)
 
@@ -60,15 +70,22 @@ Options, in increasing order of effort:
 
 Option 1 is the minimum before anyone demonstrates that tab.
 
+**Update 2026-11-21:** option 3 is done (commit `9932a41`, instructor audit A3). The screen now opens on the 09/30/2026 call reports, with the report date shown. CMA and SIVB are named as no longer independent filers, and FITB's numbers include Comerica's.
+
 ## Sources
+
+**Primary sources** (checked 2026-11-29):
 
 | Claim | Source |
 |---|---|
-| FDIC July 24, 2023 guidance: intercompany and collateralized deposits must be included | [S&P Global Market Intelligence, 2023-07-24](https://www.spglobal.com/market-intelligence/en/news-insights/articles/2023/7/fdic-banks-must-include-intercompany-deposits-in-uninsured-deposit-total-76665714) |
-| 117 companies restated Q4 2022 uninsured deposits, net −$281.39bn | [S&P Global Market Intelligence, 2023-08](https://www.spglobal.com/market-intelligence/en/news-insights/articles/2023/8/banks-race-to-restate-uninsured-deposit-totals-after-fdic-guidance-76988676) |
-| Bank of America's $125.34bn downward adjustment | [Weiss Ratings](https://weissratings.com/en/weiss-ratings-daily/weiss-bank-ratings-filter-the-fluff) |
-| FDIC warned banks over uninsured deposit reporting errors | [Bloomberg Law, 2023-07-25](https://news.bloomberglaw.com/banking-law/fdic-warns-banks-after-errors-in-reporting-uninsured-deposits) |
-| Comerica merger closed Feb 1 2026, 1.8663 exchange ratio, NYSE delisting | [Comerica 8-K via Stock Titan](https://www.stocktitan.net/sec-filings/CMA/8-k-comerica-inc-reports-material-event-e5723bba6ec3.html) |
-| Deal announced Oct 2025, ninth-largest U.S. bank, ~$294bn assets | [Fifth Third closing announcement via Nasdaq, 2026-02-02](https://www.nasdaq.com/press-release/fifth-third-completes-merger-comerica-become-9th-largest-us-bank-2026-02-02) |
+| FDIC, Jul 24, 2023: some banks wrongly reduced estimated uninsured deposits (collateralized deposits, subsidiaries' intercompany deposits) and should amend their call reports | [FDIC FIL-37-2023, "Estimated Uninsured Deposits Reporting Expectations"](https://www.fdic.gov/news/financial-institution-letters/2023/estimated-uninsured-deposits-reporting-expectations) |
+| Comerica merged into Fifth Third on Feb 1, 2026; 1.8663 Fifth Third shares per Comerica share; NYSE delisting | [Comerica Inc., Form 8-K filed 2026-02-02 (Items 2.01, 3.01), SEC EDGAR](https://www.sec.gov/Archives/edgar/data/28412/000119312526032627/d91282d8k.htm) |
+| Each bank's uninsured deposits as filed in Feb 2023 | 2022 10-Ks on SEC EDGAR, listed in `inputs/asfiled/uninsured_10k_2022q4.csv` |
 
-Before this is cited in a graded write-up, replace the trade coverage with the primary documents: the FDIC's July 24, 2023 Financial Institution Letter on estimated uninsured deposits, and Comerica's own 8-K.
+**Secondary sources: not verified against a primary document, do not cite:**
+
+| Claim | Source |
+|---|---|
+| 117 companies restated Q4 2022 uninsured deposits, net −$281.39bn (direction conflicts with FIL-37-2023) | [S&P Global Market Intelligence, 2023-08](https://www.spglobal.com/market-intelligence/en/news-insights/articles/2023/8/banks-race-to-restate-uninsured-deposit-totals-after-fdic-guidance-76988676) |
+| Bank of America's $125.34bn downward adjustment | [Weiss Ratings](https://weissratings.com/en/weiss-ratings-daily/weiss-bank-ratings-filter-the-fluff) |
+| Deal announced Oct 2025, ninth-largest U.S. bank, ~$294bn assets | [Fifth Third closing announcement via Nasdaq, 2026-02-02](https://www.nasdaq.com/press-release/fifth-third-completes-merger-comerica-become-9th-largest-us-bank-2026-02-02) |
