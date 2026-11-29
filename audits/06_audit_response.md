@@ -6,28 +6,42 @@ Draft started 2026-11-23 by Lucas Koranda with Claude Code, on branch `v0-pipeli
 
 | ID | Finding | Status | Where |
 |---|---|---|---|
-| B1 | v1 is not on the full sample | **Open** | below |
+| B1 | v1 is not on the full sample | **Fixed**: full sample run (300 banks in the main spec); hand-checked sample of v1 links still open | below |
 | B2 | Live dashboard deploys from `main`; the work is not on `main` | **Fixed**: PR #9 merged (`3b615a2`), live app checked 11/29; PR #6 merged (`60fdeab`) | below |
 | B3 | Call reports include resubmissions made after the event | **Fixed at v0**: flag and robustness row (`1bb2c48`); as-filed 10-K values and robustness row (`9bec056`); full-sample values open | below |
 | B4 | The CAR hand check is still the auditor's | **Open** | below |
 | CP2 A3 | Proposal hypothesis; "today" screen | **Fixed**: screen (`9932a41`); hypothesis (`23bb04c`, `da7732e`) | below |
 
-## B1 · Open: v1 is not on the full sample
+## B1 · Fixed: v1 runs on the full sample
 
-We agree: the repo is still the 12 v0 banks.
+**What we did:**
+1. **Filters written down first.** `DECISIONS.md` ("v1 full sample") and `specs_tried.md` #12 were committed on 2026-11-29 (`2c53c9c`), before any v1 data existed. No liquidity floor (a team decision, disclosed).
+2. **Scripted universe.** NY Fed links valid on 2022-12-31 → bank subsidiaries from the FDIC's holding-company records (`code/01c`, `01d`). This replaces the hand-downloaded NIC files, and the script reproduces all 19 hand-checked v0 links exactly.
+3. **CRSP for every company.** Pulled on 2026-11-29 with Lucas's WRDS login (`code/03b`; provenance in `inputs/prices/crsp/v1_pull.provenance.txt`). The event study (`code/04b`) is tested on fake CRSP data with hand-worked answers, and reproduces the 12 v0 CARs exactly (max difference 1e-16).
+4. **Every exclusion counted** (`outputs/v1_universe_counts.csv`):
 
-**Plan** (`docs/internal/v1_plan_nov17_to_nov21.md`):
-1. Write the sample filters into `DECISIONS.md` and `specs_tried.md` before running anything.
-2. Build the universe: CRSP banks trading on 2023-03-08 → PERMCO → NY Fed link → RSSD → bank subsidiaries, reporting the match rate at each step.
-3. Hand-check a random sample of about 20 links.
-4. Pull CRSP for the universe and run the event study.
-5. Rerun `02`, `05`–`06d`, with the final N and every exclusion counted.
+| Step | Holding companies |
+|---|---|
+| NY Fed link valid on 2022-12-31 | 343 |
+| Files a 12/31/2022 call report | 327 |
+| Total assets ≥ $1bn | 314 |
+| Traded on 2023-03-08 | 308 |
+| ≥ 200 trading days in 2022 (has a CAR) | 305 |
+| Did not fail in the window (SIVB, SBNY out) | 303 |
+| All three measures reported (main regression) | **300** |
 
-**Blocked on:** a WRDS login (steps 2 and 4) and the FFIEC NIC files (step 2, a manual download). Neither is on the machine where this draft was written.
+**Result** (`specs_tried.md` #12, `outputs/regression_main.csv`, `regression_main_magnitudes.csv`):
+- **Uninsured share:** −0.081 (p = 0.03), about −1.3 CAR points per SD.
+- **Loss ratio:** −0.002 (p = 0.96).
+- **Log assets:** −0.011 (p = 0.02). R² is 0.06.
+- **Robustness rows #13–#16** give the same signs. That includes the 135 banks whose call reports were never resubmitted (−0.112, p = 0.08).
 
-**Owners:** Mithran (universe, merge, regression), Marc (CRSP, event study), Lucas (link checks).
+**Disclosed** (README threats list, `DECISIONS.md` clarifications):
+- 38 savings-and-loan holding companies are in the universe, following filter 1 as written.
+- 3 banks just over $1bn have no uninsured-deposit figure yet, and are counted out.
+- A few unusual but reported values are kept (STT, SCHW, FRBK, AMP).
 
-**Target:** before Dec 1.
+**Still open:** a hand check of a random sample of about 20 v1 links on NIC/FDIC (owner: Lucas). The scripted links reproduce the 19 hand-checked v0 links, but no v1-only link has been checked by a person yet.
 
 ## B2 · Fixed: the work is on `main` and the live app shows it
 

@@ -3,7 +3,7 @@
 
 Robustness check for the failed-bank rule (instructor audit A1): rerun the main
 regression (same formula and HC3 errors as code/06_regression.py) with the
-banks that failed inside the event window put back in. In v0 that is SIVB only.
+banks that failed inside the event window put back in: SIVB and SBNY.
 
 Why: the main spec leaves SIVB out because its collapse is the shock itself and
 its CAR covers day 0 only. This run shows how much the slopes depend on it.
@@ -23,13 +23,13 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs"
 sample = pd.read_csv(OUT / "analysis_sample.csv")
 
-# 1. Every bank, failed or not, with every variable. SIVB must be in the
-#    sample and flagged as failed, and all 12 banks must be usable.
+# 1. The main sample plus the banks that failed in the window (SIVB, SBNY):
+#    every bank with all three measures, failed or not.
 formula = "car_0_2 ~ uninsured_dep_share + unreal_loss_to_adj_equity + log_total_assets"
-assert sample.loc[sample["failed_in_window"], "ticker"].tolist() == ["SIVB"]
-used = sample.dropna(
-    subset=["car_0_2", "uninsured_dep_share", "unreal_loss_to_adj_equity", "log_total_assets"])
-assert len(used) == 12, f"expected 12 banks with SIVB, got {len(used)}"
+assert sorted(sample.loc[sample["failed_in_window"], "ticker"]) == ["SBNY", "SIVB"]
+expected_n = int(pd.read_csv(OUT / "v1_universe_counts.csv")["entities"].iloc[-1])  # main-spec size
+used = sample[sample["has_main_measures"]]
+assert len(used) == expected_n + 2, f"expected the main sample plus SIVB and SBNY, got {len(used)}"
 fit = smf.ols(formula, data=used).fit(cov_type="HC3", use_t=True)
 
 # 2. Save the same tidy table and full summary as the main regression.

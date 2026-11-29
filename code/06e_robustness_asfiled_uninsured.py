@@ -31,13 +31,15 @@ asfiled = pd.read_csv(OUT / "asfiled_uninsured_comparison.csv")
 # 1. Main sample (failed banks out), with the as-filed share where we have it.
 #    The as-filed column keeps the same name as in the main spec, so the formula
 #    and the coefficient names stay the same.
-used = sample[~sample["failed_in_window"]].merge(
+used = sample[sample["in_main_spec"]].merge(
     asfiled[["ticker", "uninsured_dep_share_asfiled"]], on="ticker", how="left", validate="1:1")
 used["asfiled_available"] = used["uninsured_dep_share_asfiled"].notna()
 used["uninsured_dep_share"] = used["uninsured_dep_share_asfiled"].fillna(used["uninsured_dep_share"])
 used = used.dropna(subset=["car_0_2", "uninsured_dep_share", "unreal_loss_to_adj_equity", "log_total_assets"])
-assert len(used) == 11, f"expected the 11 banks of the main spec, got {len(used)}"
-assert sorted(used.loc[~used["asfiled_available"], "ticker"]) == ["BAC", "JPM", "USB"]
+expected_n = int(pd.read_csv(OUT / "v1_universe_counts.csv")["entities"].iloc[-1])  # main-spec size
+assert len(used) == expected_n, f"expected the main sample, got {len(used)}"
+print(f"As-filed uninsured share for {int(used['asfiled_available'].sum())} banks; "
+      f"current call-report share for the other {int((~used['asfiled_available']).sum())}")
 
 # 2. Same regression and the same tidy table as the main spec.
 formula = "car_0_2 ~ uninsured_dep_share + unreal_loss_to_adj_equity + log_total_assets"

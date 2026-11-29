@@ -1,1 +1,27 @@
-Not estimated: only 2 non-failed banks have call reports not resubmitted after Mar 9, 2023 (CMA, WFC); need at least 10.
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                car_0_2   R-squared:                       0.207
+Model:                            OLS   Adj. R-squared:                  0.189
+Method:                 Least Squares   F-statistic:                     2.375
+Date:                Sun, 29 Nov 2026   Prob (F-statistic):             0.0731
+Time:                        16:35:29   Log-Likelihood:                 152.60
+No. Observations:                 135   AIC:                            -297.2
+Df Residuals:                     131   BIC:                            -285.6
+Df Model:                           3                                         
+Covariance Type:                  HC3                                         
+=============================================================================================
+                                coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------------------
+Intercept                     0.3007      0.235      1.278      0.204      -0.165       0.766
+uninsured_dep_share          -0.1122      0.065     -1.736      0.085      -0.240       0.016
+unreal_loss_to_adj_equity    -0.0491      0.038     -1.305      0.194      -0.124       0.025
+log_total_assets             -0.0243      0.015     -1.628      0.106      -0.054       0.005
+==============================================================================
+Omnibus:                      147.024   Durbin-Watson:                   1.785
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             5126.095
+Skew:                          -3.674   Prob(JB):                         0.00
+Kurtosis:                      32.280   Cond. No.                         198.
+==============================================================================
+
+Notes:
+[1] Standard Errors are heteroscedasticity robust (HC3)

@@ -26,12 +26,12 @@ sample = pd.read_csv(OUT / "analysis_sample.csv")
 
 # 1. Start from the main sample (failed banks out), drop Zions, and keep banks
 #    with every variable. ZION must be in the sample to begin with, and the
-#    other 10 banks must all be usable.
+#    rest of the main sample (in_main_spec) is used.
 formula = "car_0_2 ~ uninsured_dep_share + unreal_loss_to_adj_equity + log_total_assets"
 assert (sample["ticker"] == "ZION").sum() == 1, "ZION not found exactly once"
-used = sample[~sample["failed_in_window"] & (sample["ticker"] != "ZION")].dropna(
-    subset=["car_0_2", "uninsured_dep_share", "unreal_loss_to_adj_equity", "log_total_assets"])
-assert len(used) == 10, f"expected 10 banks without SIVB and ZION, got {len(used)}"
+expected_n = int(pd.read_csv(OUT / "v1_universe_counts.csv")["entities"].iloc[-1])  # main-spec size
+used = sample[sample["in_main_spec"] & (sample["ticker"] != "ZION")]
+assert len(used) == expected_n - 1, f"expected the main sample minus ZION, got {len(used)}"
 fit = smf.ols(formula, data=used).fit(cov_type="HC3", use_t=True)
 
 # 2. Save the same tidy table and full summary as the main regression.
