@@ -7,7 +7,7 @@ Draft started 2026-11-23 by Lucas Koranda with Claude Code, on branch `v0-pipeli
 | ID | Finding | Status | Where |
 |---|---|---|---|
 | B1 | v1 is not on the full sample | **Open** | below |
-| B2 | Live dashboard deploys from `main`; the work is not on `main` | **Fixed**: PR #9 merged (`3b615a2`), live app checked 11/29; PR #6 sources updated, awaiting sign-off and merge | below |
+| B2 | Live dashboard deploys from `main`; the work is not on `main` | **Fixed**: PR #9 merged (`3b615a2`), live app checked 11/29; PR #6 merged (`60fdeab`) | below |
 | B3 | Call reports include resubmissions made after the event | **Fixed at v0**: flag and robustness row (`1bb2c48`); as-filed 10-K values and robustness row (`9bec056`); full-sample values open | below |
 | B4 | The CAR hand check is still the auditor's | **Open** | below |
 | CP2 A3 | Proposal hypothesis; "today" screen | **Fixed**: screen (`9932a41`); hypothesis (`23bb04c`, `da7732e`) | below |
@@ -33,7 +33,7 @@ We agree: the repo is still the 12 v0 banks.
 
 - **Merged.** PR #9 was merged into `main` on 2026-11-23 (merge commit `3b615a2`). It contains every commit through `9cfda74`.
 - **Live app checked.** On 2026-11-29, https://team-helble-final.streamlit.app/ was checked by hand. The Analysis tab reads "11 banks: BAC, CMA, FITB, JPM, KEY, PNC, TFC, USB, WAL, WFC, ZION. R² = 0.68", and its source caption says "failed banks excluded; HC3, t p-values". This matches `outputs/regression_main.csv`.
-- **PR #6.** Updated on 2026-11-29 (commit `e0de345`) with the primary sources the CP2 audit asked for: FDIC FIL-37-2023 and Comerica's 8-K. The S&P and Weiss figures it had cited describe a *decline* in uninsured deposits, which conflicts with the FDIC letter and with our own 10-K check, so they are labeled unverified. It merges once a teammate signs its "Reviewed by a person" line.
+- **PR #6.** Updated on 2026-11-29 (commit `e0de345`) with the primary sources the CP2 audit asked for: FDIC FIL-37-2023 and Comerica's 8-K. The S&P and Weiss figures it had cited describe a *decline* in uninsured deposits, which conflicts with the FDIC letter and with our own 10-K check, so they are labeled unverified. Reviewed and signed by Lucas Koranda on 2026-11-29 (commit `5b27901`), then merged into `main` (merge commit `60fdeab`).
 - **Magnitudes** (the CP3 check "coefficients only"). `code/06_regression.py` now writes `outputs/regression_main_magnitudes.csv`: the CAR change per one-standard-deviation change in each measure, with a 95% interval. The dashboard's Analysis tab shows it. At N = 11 the intervals are wide, about ±15 CAR points for both main measures.
 
 ## B3 · Fixed at v0: flag, robustness rows, and as-filed values from the 10-Ks
