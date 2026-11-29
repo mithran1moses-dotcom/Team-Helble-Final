@@ -9,15 +9,15 @@
 ## Question:
 ##### When Silicon Valley Bank failed on March 10, 2023, did publicly traded U.S. banks with higher uninsured deposit shares and larger unrealized securities losses suffer steeper stock market drops, and which listed banks look most vulnerable on those same measures today?
 
-### Reasoning/Rational for Question Choice
+### Reasoning/Rationale for Question Choice
 
 Silicon Valley Bank’s collapse mattered well beyond one bank. It shook U.S. financial markets and hit the tech sector that relied on SVB. We wanted to study it with an event study to see which measurable traits, such as uninsured deposits and bond losses, separated the banks the market punished from the ones it didn’t, and whether those traits could help flag other banks that look like SVB.
 
 ## Who and How We Benefit from the Answer
 
-**Bank supervisors(Federal Reserve, FDIC, OCC)**: Supervisors often have limited examining time, resulting in a delegated system to decide which banks to look at first. SVB’s failure is a prime example when that ordering system is wrong. A bank with mostly uninsured deposits has no deposit insurance holding its customers to them. Those types of depositors can leave within hours if they so choose. Banks with large unrealized losses on bonds have to end up selling at a loss to meet withdrawals. This turns paper losses into real ones. A method that finds banks with both traits can tell supervisors where a run is most likely to start. This is important beyond one single bank. A failure one specific bank can push depositors to pull money from similar ones. In March 2023, it was observed that this pattern of behavior led regulators to step in with a federal backstop for all depositors. The sooner a supervisor can see the risk, the more money they save. They can proactivly push to raise capital and change liquidity requirements through exams, before it becomes an emergency that costs the deposit insurance fund and taxpayers more.
+**Bank supervisors (Federal Reserve, FDIC, OCC)**: Supervisors often have limited examining time, resulting in a delegated system to decide which banks to look at first. SVB’s failure is a prime example of when that ordering system is wrong. A bank with mostly uninsured deposits has no deposit insurance holding its customers to them. Those types of depositors can leave within hours if they so choose. Banks with large unrealized losses on bonds have to end up selling at a loss to meet withdrawals. This turns paper losses into real ones. A method that finds banks with both traits can tell supervisors where a run is most likely to start. This is important beyond one single bank. A failure at one specific bank can push depositors to pull money from similar ones. In March 2023, it was observed that this pattern of behavior led regulators to step in with a federal backstop for all depositors. The sooner a supervisor can see the risk, the more money they save. They can proactively push to raise capital and change liquidity requirements through exams, before it becomes an emergency that costs the deposit insurance fund and taxpayers more.
 
-**Institutional bank investors and risk managers:**  A few risks play into repricing including a deposit run, and mark-to-market solvency risk. SVB had both at once and its stock lost most of its value within a one to two days. An investor could flagg the combination from public call reports and could have had time to cut the position, hedge it, or demand a higher return for holding it. Risk managers at funds, banks and insurers face the same problem because they hold many banks at once and need to see which ones move together in a panic.
+**Institutional bank investors and risk managers:** A few risks play into repricing including a deposit run, and mark-to-market solvency risk. SVB had both at once and its stock lost most of its value within one to two days. An investor could flag the combination from public call reports and could have had time to cut the position, hedge it, or demand a higher return for holding it. Risk managers at funds, banks and insurers face the same problem because they hold many banks at once and need to see which ones move together in a panic.
 
 
 ## Hypothesis
@@ -34,7 +34,7 @@ When discussing the innovation ecosystem, in particular Silicon Valley and the B
 ## Necessary Data
 
 ##### **Unit of Observation**: A singular publicly traded U.S. Bank Holding Company (`bhc_rssd`).
-*Rational*: Stock tickers belong to the parent holding company while quarterly Call Reports are filed by individual bank subsidiaries. To derive this number, we sum subsidiary balance sheets up to `bhc_rssd` first and compute financial ratios afterward. (ex. 12 holding companies in v0 aggregate 21 underlying bank subsidiaries).
+*Rationale*: Stock tickers belong to the parent holding company while quarterly Call Reports are filed by individual bank subsidiaries. To derive this number, we sum subsidiary balance sheets up to `bhc_rssd` first and compute financial ratios afterward. (ex. 12 holding companies in v0 aggregate 21 underlying bank subsidiaries).
 
 | Column | Role | Definition |
 |---|---|---|
@@ -47,7 +47,7 @@ When discussing the innovation ecosystem, in particular Silicon Valley and the B
 
 *Accounting note:* Both HTM and AFS losses count in the numerator because both become a real loss if a run forces the bank to sell. We added AFS losses back to book equity in the denominator because GAAP equity already subtracts them. This is so each loss is only counted once (Jiang, Matvos, Piskorski & Seru, 2023).
 
-### Real Sample Rows from  v0 Dataset ($ in Thousands)
+### Real Sample Rows from v0 Dataset ($ in Thousands)
 
 | ticker | total_assets | uninsured_dep_share | unreal_loss_to_adj_equity | htm_loss_to_equity | car_0_2 |
 |---|---:|---:|---:|---:|---:|
@@ -55,10 +55,10 @@ When discussing the innovation ecosystem, in particular Silicon Valley and the B
 | JPM | 3,202,004,920 | 0.536 | 0.150 | 0.121 | −0.017 |
 | ZION | 89,544,919 | 0.498 | 0.232 | −0.023 | −0.358 |
 
-Zions is the only bank in the sample with a negative HTM loss. This shows its held-to-maturity bonds were worth slightly more than cost. Have to keep this sign instead of rounding it up to zero because the gain is small next to its $1.6 billion in AFS losses.
+Zions is the only bank in the sample with a negative HTM loss. This shows its held-to-maturity bonds were worth slightly more than cost. We have to keep this sign instead of rounding it up to zero because the gain is small next to its $1.6 billion in AFS losses.
 
 ### Sample Period
-* **Primary event window (MVP):** **March 9, 10, and 13, 2023** Trading days `0` to `+2` . Day 0 captures SVB's initial stock collapse whereas Day +1 captures its FDIC seizure on March 10. Day +2 captures the Monday market reaction to Signature Bank's Sunday closure and federal backstop. It stops before Credit Suisse's crisis on March 15.
+* **Primary event window (MVP):** **March 9, 10, and 13, 2023** Trading days `0` to `+2`. Day 0 captures SVB's initial stock collapse whereas Day +1 captures its FDIC seizure on March 10. Day +2 captures the Monday market reaction to Signature Bank's Sunday closure and federal backstop. It stops before Credit Suisse's crisis on March 15.
 * **Stretch event window:** **May 1, 2023** First Republic Bank's failure, paired with `03/31/2023` (Q1 2023) Call Reports.
 * **Estimation window:** **Calendar year 2022**. Daily market model against `SPY`.
 * **Balance-sheet snapshot dates:** **`12/31/2022` (Q4 2022)** for the March 2023 event study, and **`09/30/2026` (Q3 2026)**. These are the latest published quarterly filings for the live current-day fragility screen.
@@ -73,22 +73,22 @@ Zions is the only bank in the sample with a negative HTM loss. This shows its he
 * **Must-have variables:** We need to collect data on daily bank stock returns, `SPY` daily market returns, uninsured deposits, total deposits. Also track HTM and AFS amortized cost and fair value, book equity, and total assets.
 * **Nice-to-have variables:** It would be good to have market capitalization and average daily dollar trading volume (to filter out illiquid micro-cap banks) and a second event window around First Republic's collapse on May 1, 2023.
 
-### Data Possessed and Needing Aquisition
+### Data Possessed and Needing Acquisition
 * **What we have:** Q4 2022 (`12/31/2022`) FFIEC Call Reports, the NY Fed CRSP–FRB crosswalk, FFIEC NIC bank-to-holding-company link tables, and daily CRSP returns (including delisted banks) for our 12-bank v0 sample.
-* **What we need:** The full cross-section of ~100 listed bank tickers from CRSP for the MVP, Q1 2023 (`03/31/2023`). We also need to aquire call Reports if adding the First Republic stretch event, and the latest **Q3 2026 (`09/30/2026`)** FFIEC Call Report bulk download for the live dashboard screen.
+* **What we need:** The full cross-section of ~100 listed bank tickers from CRSP for the MVP, Q1 2023 (`03/31/2023`). We also need to acquire Call Reports if adding the First Republic stretch event, and the latest **Q3 2026 (`09/30/2026`)** FFIEC Call Report bulk download for the live dashboard screen.
 
 ### Plan to Collect Data Moving Forward
 * **Balance sheets:** Download the free single period Call Reports (Tab-Delimited file) bulk zip files directly from the FFIEC Central Data Repository (`cdr.ffiec.gov/public/pws/downloadbulkdata.aspx`) for `12/31/2022` and `09/30/2026`.
 * **Regulatory-to-equity links:** Pull the FFIEC NIC attributes file and the NY Fed CRSP–FRB link crosswalk (`newyorkfed.org/research/banking_research/crsp-frb`) to map subsidiary `RSSD` IDs to parent `bhc_rssd` and stock `PERMNO`.
-* **Stock returns:** Query CRSP daily stock files via Wharton Research Data Services (WRDS), which retains delisted banks (SIVB, SBNY, FRC, PACW, CMA) so failed institutions are not dropped. Stocks are matched by PERMNO via PERMCO (Can never be by ticker as delisted tickers can be reused) and benchmarked against SPY (PERMNO 84398) from CRSP. This includes CRSP delisting returns.
+* **Stock returns:** Query CRSP daily stock files via Wharton Research Data Services (WRDS), which retains delisted banks (SIVB, SBNY, FRC, PACW, CMA) so failed institutions are not dropped. Stocks are matched by PERMNO via PERMCO (can never be by ticker, as delisted tickers can be reused) and benchmarked against SPY (PERMNO 84398) from CRSP. This includes CRSP delisting returns.
 
-### Raw Imputs and Storage
+### Raw Inputs and Storage
 
 | Raw Input | File Format & Source | Location in Repo |
 |---|---|---|
 | Quarterly Call Reports (`12/31/2022`, `09/30/2026`) | Tab-delimited `.txt` schedules (FFIEC CDR) | `inputs/call_reports/` |
 | Bank-to-BHC & Ticker Crosswalks | `.csv` link tables (FFIEC NIC & NY Fed) | `inputs/links/` |
-|Daily Bank & SPY (PERMNO 84398) Returns | .parquet/.csv extracts (CRSP via WRDS, matched by PERMNO, with delisting returns) | `inputs/prices/crsp/`(licensed, gitignored)|
+| Daily Bank & SPY (PERMNO 84398) Returns | .parquet/.csv extracts (CRSP via WRDS, matched by PERMNO, with delisting returns) | `inputs/prices/crsp/` (licensed, gitignored) |
 
 ---
 
