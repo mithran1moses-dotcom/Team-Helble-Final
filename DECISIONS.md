@@ -25,6 +25,27 @@ Running log of decisions and changes for the Bank Fragility project (Seed 6). Ow
 - The README says \~100 banks; that is the v1 target, not v0. PACW is not in v0.
 - **Unit of observation: bank holding company.** Collapse subsidiaries: sum dollar amounts across each holding company's bank subsidiaries first, then compute ratios.
 
+## v1 full sample (decided Nov 29, before any v1 data were pulled; instructor audit B1)
+
+Written down and committed before the universe, the CRSP pull or any v1 regression exists, so the sample cannot be chosen after seeing results. Decided by Lucas Koranda for the team.
+
+**Universe and filters, applied in this order. Each step reports how many holding companies it keeps and drops.**
+1. **Listed bank holding companies (or listed banks with no holding company).** Every entity with an RSSD in the NY Fed CRSP-FRB link file whose link is valid on 2022-12-31, mapped to its CRSP PERMCO.
+2. **Files a 12/31/2022 call report through at least one bank.** Subsidiaries come from the FDIC BankFind API: every FDIC-insured bank whose holding company (`RSSDHCR`) is the entity on 2022-12-31, or the entity itself if it is a bank.
+   - Banks owned by another bank are dropped, because they are already inside the parent's call report.
+   - This replaces the hand-downloaded NIC files used in v0. It is fully scripted, and v0's FDIC cross-check matched NIC on all 21 rows.
+3. **Total assets ≥ $1 billion.** Summed over the holding company's banks, from the 12/31/2022 call reports. This is the cutoff above which banks report uninsured deposits (RCON5597), our main measure.
+4. **Common stock traded on 2023-03-08,** the day before day 0. CRSP share code 10 or 11, with a real trade that day (price > 0, not a bid/ask quote).
+5. **At least 200 trading days with a real trade in 2022,** enough to estimate the market model.
+6. **Failed inside the event window:** out of the main spec, as already decided (SIVB, SBNY). FRC failed on May 1, 2023, outside the window, so it stays in.
+
+**Considered and not applied: a liquidity floor** (e.g. median 2022 daily dollar volume). The team chose not to use one. Filters 3 and 5 already remove the smallest and least-traded banks. Illiquid small banks stay listed in the README threats, and a with/without-liquidity-floor run can be added later as a logged robustness row.
+
+**Who runs what.**
+- The CRSP pull (`code/03`) needs a WRDS login, so a teammate with WRDS access runs it. Raw CRSP files stay git-ignored under the license.
+- Everything else is scripted and runs without a login.
+- The main spec, standard errors and robustness rows are unchanged from v0 (`specs_tried.md` #6–#11); only the sample changes.
+
 ## Failed-bank rule and inference (decided Nov 21, instructor audit A1 and A2)
 
 - **Banks that failed inside the event window (Mar 9–13, 2023) are out of the main regression:** SIVB (seized Mar 10) and SBNY (closed Mar 12; v1 only). Their collapse is the shock, not a reaction to it, and SIVB's CAR covers day 0 only.
