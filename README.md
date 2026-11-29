@@ -66,6 +66,7 @@ code/                       numbered pipeline steps (run in order)
   06d_robustness_not_resubmitted.py  main spec on reports not resubmitted after the event → outputs/regression_not_resubmitted.*
   05b_asfiled_uninsured.py    10-K (as-filed) vs current uninsured deposits → outputs/asfiled_uninsured_comparison.csv
   06e_robustness_asfiled_uninsured.py  main spec with the as-filed uninsured share → outputs/regression_asfiled_uninsured.*
+  07_build_presentation.py    class slides, every number read from outputs/ → Team-Helble-Final-Presentation.pptx
 inputs/
   call_reports/               raw FFIEC bulk files (git-ignored; see README there for provenance)
   links/                      RSSD ↔ ticker links (hand map committed; raw NY Fed file git-ignored)

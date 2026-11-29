@@ -103,6 +103,18 @@ with analysis:
     st.info(f"With {n_obs} banks and 4 coefficients this is a pipeline check, not evidence.")
     st.caption("Source: outputs/regression_main.csv (failed banks excluded; HC3, t p-values)")
 
+    # Magnitudes: CAR change for a one-standard-deviation change in each measure.
+    st.subheader("How big are the effects?")
+    magnitudes = pd.read_csv(OUT / "regression_main_magnitudes.csv")
+    shown_mag = magnitudes[["term", "sd_in_sample", "car_change_per_1sd",
+                            "ci95_low_per_1sd", "ci95_high_per_1sd"]].rename(columns={
+        "term": "Measure", "sd_in_sample": "1 SD", "car_change_per_1sd": "CAR change per 1 SD",
+        "ci95_low_per_1sd": "95% CI low", "ci95_high_per_1sd": "95% CI high"})
+    st.dataframe(shown_mag.round(3), hide_index=True, width="content")
+    st.caption("CAR change in return units (0.01 = 1 percentage point). The 95% intervals are wide: "
+               "at this sample size the data cannot rule out large effects in either direction. "
+               "Source: outputs/regression_main_magnitudes.csv")
+
     st.subheader("Robustness: with SVB put back in")
     with_failed = pd.read_csv(OUT / "regression_with_failed.csv")
     st.dataframe(with_failed[["term", "coef", "robust_se", "t_stat", "p_value"]].round(4),

@@ -4,7 +4,8 @@
 # the committed ones to 1e-13) and app.py (all tabs, no errors).
 #
 # The packages the code imports directly: pandas, numpy, requests (code/00),
-# wrds (code/03), statsmodels, matplotlib, streamlit. Everything else is what they need.
+# wrds (code/03), statsmodels, matplotlib, streamlit, python-pptx (code/07).
+# Everything else is what they need.
 # streamlit must stay >= 1.49: app.py's width="content" fails on 1.48.
 #
 # To update: make a fresh venv, install the direct packages, rerun run_all.py and
@@ -31,12 +32,13 @@ ipython_pygments_lexers==1.1.1
 itsdangerous==2.2.0
 jedi==0.20.1
 Jinja2==3.1.6
-jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
+jsonschema==4.26.0
 kiwisolver==1.5.1
+lxml==6.2.1
 MarkupSafe==3.0.4
-matplotlib==3.11.2
 matplotlib-inline==0.2.2
+matplotlib==3.11.2
 narwhals==2.29.0
 numpy==2.4.6
 packaging==26.3
@@ -56,6 +58,7 @@ Pygments==2.21.0
 pyparsing==3.3.3
 python-dateutil==4.0.0
 python-multipart==0.0.34
+python-pptx==1.0.2
 pytz==2026.6
 referencing==0.37.0
 requests==2.34.2
@@ -75,3 +78,4 @@ wcwidth==0.9.4
 websockets==17.4
 wrapt==2.5.2
 wrds==3.5.0
+XlsxWriter==3.3.4

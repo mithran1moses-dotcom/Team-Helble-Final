@@ -48,6 +48,7 @@ BUILD_STEPS = [
     ["code/06c_robustness_with_failed.py"],                    # robustness: main spec with SIVB put back
     ["code/06d_robustness_not_resubmitted.py"],                # robustness: only reports not resubmitted after day 0
     ["code/06e_robustness_asfiled_uninsured.py"],              # robustness: as-filed uninsured share
+    ["code/07_build_presentation.py"],                         # slides from outputs/ -> Team-Helble-Final-Presentation.pptx
 ]
 
 steps = (DOWNLOAD_STEPS if "--download" in sys.argv else []) + TEST_STEPS + BUILD_STEPS

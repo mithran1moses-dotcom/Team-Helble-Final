@@ -11,7 +11,7 @@
 
 ### Reasoning/Rational for Question Choice
 
-Silicon Valley Bank’s collapse mattered well beyond one bank. It shook U.S. financial markets and hit the tech sector that relied on SVB. We wanted to study it with an event study to see which measurable traits, such as uninsured deposits and bond losses, separated the banks the market punished from the ones it didn’t, and whether those traits could help flag other banks that look like SVB. Banks with more uninsured deposits and larger bond losses will not necessarily have worse returns because other banks with similar high amounts surley have a way to handle such balances.
+Silicon Valley Bank’s collapse mattered well beyond one bank. It shook U.S. financial markets and hit the tech sector that relied on SVB. We wanted to study it with an event study to see which measurable traits, such as uninsured deposits and bond losses, separated the banks the market punished from the ones it didn’t, and whether those traits could help flag other banks that look like SVB.
 
 ## Who and How We Benefit from the Answer
 
@@ -20,7 +20,13 @@ Silicon Valley Bank’s collapse mattered well beyond one bank. It shook U.S. fi
 **Institutional bank investors and risk managers:**  A few risks play into repricing including a deposit run, and mark-to-market solvency risk. SVB had both at once and its stock lost most of its value within a one to two days. An investor could flagg the combination from public call reports and could have had time to cut the position, hedge it, or demand a higher return for holding it. Risk managers at funds, banks and insurers face the same problem because they hold many banks at once and need to see which ones move together in a panic.
 
 
-TEAM HYPOTHESIS AND THOUGHTS
+## Hypothesis
+
+Banks with more uninsured deposits and larger bond losses will not necessarily have worse returns because other banks with similar high amounts surely have a way to handle such balances.
+
+This would be wrong if, in the full sample, the slopes on uninsured deposit share or the loss ratio are clearly negative and statistically significant, meaning banks that looked more like SVB really did fall more.
+
+## Why We Chose SVB
 
 When discussing the innovation ecosystem, in particular Silicon Valley and the Bay Area at large, the main stakeholders that are discussed most prominently are startups and the venture capitalists, but what is not discussed is who holds the VC funds, and who holds the startup funds: banks like SVB, who often fly under the radar. Given the amount of coverage, study and scrutiny of the 2008 financial crisis, we as a team felt that the SVB banking crisis, which was the largest since 2008, deserved more attention and analysis to see if we can learn some lessons from the past and apply them to today, where VC rounds and startups are getting increasingly large.
 
