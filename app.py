@@ -14,18 +14,19 @@ OUT = Path(__file__).resolve().parent / "outputs"
 
 st.set_page_config(page_title="Bank fragility: SVB and who's next", layout="wide")
 
-# Load the output files the dashboard needs. LATEST names the newest call-report
-# quarter built by code/02 (outputs/bhc_measures_<LATEST>.csv) for the "today" screen.
-LATEST = "2026Q3"
+# Load the output files the dashboard needs. The "today" screen is code/05c's
+# outputs/today_screen.csv: the latest call reports for the sample's banks that still file.
 sample = pd.read_csv(OUT / "analysis_sample.csv")
-latest = pd.read_csv(OUT / f"bhc_measures_{LATEST}.csv")
+latest = pd.read_csv(OUT / "today_screen.csv")
+counts = pd.read_csv(OUT / "v1_universe_counts.csv")
 regression = pd.read_csv(OUT / "regression_main.csv")
 scatter_png = OUT / "figures" / "scatter_loss_vs_car.png"
 
 st.title("Bank fragility: SVB, and who's next")
-st.caption("Team Helble · Fin 331 final project · v0 (12 banks)")
+st.caption(f"Team Helble · Fin 331 final project · full sample: {len(sample)} listed bank "
+           f"holding companies with a CAR, {int(sample['in_main_spec'].sum())} in the main regression")
 
-# All 12 banks have CRSP returns. If a rebuild ever leaves a CAR blank, say so loudly.
+# Every bank in the sample has a CRSP CAR. If a rebuild ever leaves one blank, say so loudly.
 missing_car = sample.loc[sample["car_0_2"].isna(), "ticker"].tolist()
 if missing_car:
     st.error(f"Missing car_0_2 for {', '.join(missing_car)}: rerun the pipeline (python run_all.py).")
@@ -46,7 +47,7 @@ with intro:
     svb = sample[sample["ticker"] == "SIVB"].iloc[0]
     others = sample[sample["ticker"] != "SIVB"]
     c1, c2, c3 = st.columns(3)
-    c1.metric("Banks in v0 sample", len(sample))
+    c1.metric("Banks in the sample (with a CAR)", len(sample))
     c2.metric("SVB uninsured deposit share", f"{svb['uninsured_dep_share']:.0%}",
               f"others: median {others['uninsured_dep_share'].median():.0%}", delta_color="off")
     c3.metric("SVB losses / adjusted equity", f"{svb['unreal_loss_to_adj_equity']:.0%}",
@@ -59,12 +60,15 @@ with method:
     st.markdown(
         "- **Bank balance sheets:** FFIEC Call Reports for **12/31/2022**, the last quarter before "
         "SVB failed (no look-ahead).\n"
-        "- **Which banks belong to which company:** NY Fed CRSP-FRB link file and FFIEC NIC "
-        "ownership data. Each holding company's bank subsidiaries are **summed first**, then the "
-        "ratios are computed.\n"
-        "- **Stock returns:** CRSP daily stock file via WRDS for all 12 banks and SPY "
+        "- **Which banks belong to which company:** NY Fed CRSP-FRB link file and the FDIC's "
+        "holding-company records (12/31/2022). Each holding company's bank subsidiaries are "
+        "**summed first**, then the ratios are computed.\n"
+        "- **Sample:** every listed bank holding company that passes filters fixed in advance "
+        "(DECISIONS.md): a link on 12/31/2022, a call report, assets of $1bn or more, a trade on "
+        "Mar 8, 2023, and 200+ trading days in 2022.\n"
+        "- **Stock returns:** CRSP daily stock file via WRDS for every bank and SPY "
         "(returns include dividends; delisting returns included where they apply). Banks are matched "
-        "by CRSP PERMNO, not ticker, so delisted banks (SVB, Comerica) are included. "
+        "by CRSP PERMNO, not ticker, so banks that later failed or merged are included. "
         "Rebuilding needs a WRDS login; raw CRSP data is licensed and not shared.")
 
     st.header("Measures")
@@ -81,27 +85,27 @@ with method:
         "- **Abnormal return** = actual return − predicted return.\n"
         "- **CAR (days 0 to +2)** = sum of abnormal returns on Mar 9, 10 and 13, 2023. The window "
         "ends before the Credit Suisse shock on Mar 15.\n"
-        "- SVB stopped trading after Mar 9 (halted Mar 10, then seized), so its CAR covers only "
-        "Mar 9. CRSP's Mar 10 figure is a quote with no trade, so it is left out.")
+        "- SVB stopped trading after Mar 9 and Signature Bank after Mar 10, so their CARs cover "
+        "fewer days. Days with only a quote and no trade are left out.")
 
     st.header("Regression")
     st.latex(r"CAR_i = a + b_1\,\text{uninsured share}_i + b_2\,\text{loss ratio}_i "
              r"+ b_3\,\log(\text{total assets}_i) + e_i")
-    st.write("Heteroskedasticity-robust (HC3) standard errors with t-based p-values "
-             "(better behaved than HC1 and normal p-values at small N). Banks that failed "
-             "inside the event window (SVB) are left out: their collapse is the shock, not a "
-             "reaction to it. The version with SVB is kept as a robustness check.")
+    st.write("Heteroskedasticity-robust (HC3) standard errors with t-based p-values. Banks that "
+             "failed inside the event window (SVB, Signature) are left out: their collapse is the "
+             "shock, not a reaction to it. The version with them is kept as a robustness check.")
 
 # ---------------------------------------------------------------- Analysis
 with analysis:
     st.header("Regression results")
     n_obs = int(regression["n_obs"].iloc[0])
-    st.write(f"{n_obs} banks: {regression['banks_used'].iloc[0]}. "
-             f"R² = {regression['r_squared'].iloc[0]:.2f}.")
+    st.write(f"{n_obs} banks. R² = {regression['r_squared'].iloc[0]:.2f}.")
     st.dataframe(regression[["term", "coef", "robust_se", "t_stat", "p_value"]].round(4),
                  hide_index=True, width="content")
-    st.info(f"With {n_obs} banks and 4 coefficients this is a pipeline check, not evidence.")
-    st.caption("Source: outputs/regression_main.csv (failed banks excluded; HC3, t p-values)")
+    st.dataframe(counts.rename(columns={"step": "Sample step", "entities": "Holding companies",
+                                        "dropped": "Dropped"}), hide_index=True, width="content")
+    st.caption("Sources: outputs/regression_main.csv (failed banks excluded; HC3, t p-values); "
+               "outputs/v1_universe_counts.csv")
 
     # Magnitudes: CAR change for a one-standard-deviation change in each measure.
     st.subheader("How big are the effects?")
@@ -111,11 +115,10 @@ with analysis:
         "term": "Measure", "sd_in_sample": "1 SD", "car_change_per_1sd": "CAR change per 1 SD",
         "ci95_low_per_1sd": "95% CI low", "ci95_high_per_1sd": "95% CI high"})
     st.dataframe(shown_mag.round(3), hide_index=True, width="content")
-    st.caption("CAR change in return units (0.01 = 1 percentage point). The 95% intervals are wide: "
-               "at this sample size the data cannot rule out large effects in either direction. "
+    st.caption("CAR change in return units (0.01 = 1 percentage point), with 95% intervals. "
                "Source: outputs/regression_main_magnitudes.csv")
 
-    st.subheader("Robustness: with SVB put back in")
+    st.subheader("Robustness: failed banks (SVB, Signature) put back in")
     with_failed = pd.read_csv(OUT / "regression_with_failed.csv")
     st.dataframe(with_failed[["term", "coef", "robust_se", "t_stat", "p_value"]].round(4),
                  hide_index=True, width="content")
@@ -140,13 +143,12 @@ with screen:
     event_label = f"Before SVB failed ({report_date(sample)}), with CAR"
     quarter = st.radio("Quarter", [latest_label, event_label], horizontal=True)
     if quarter == latest_label:
-        data, source = latest, f"outputs/bhc_measures_{LATEST}.csv"
-        gone = sorted(set(sample["ticker"]) - set(latest["ticker"]))
+        data, source = latest, "outputs/today_screen.csv"
         st.write(f"Fragility measures from the **{report_date(latest)}** call reports.")
-        st.caption(f"Not shown, no longer independent filers: {', '.join(gone)}. SIVB failed "
-                   "(Mar 10, 2023); Comerica (CMA) merged into Fifth Third (FITB) in Feb 2026, so "
-                   "FITB's numbers now include Comerica. Banks are linked to holding companies as "
-                   "of 12/31/2022; subsidiaries added since are not captured.")
+        st.caption(f"{len(latest)} of the {len(sample)} sample holding companies still file; the other "
+                   f"{len(sample) - len(latest)} failed, merged or delisted since 2023 (e.g. SVB, Signature, "
+                   "First Republic; Comerica merged into Fifth Third in Feb 2026). Banks are linked to "
+                   "holding companies as of 12/31/2022; subsidiaries added since are not captured.")
     else:
         data, source = sample, "outputs/analysis_sample.csv"
         st.write(f"Fragility measures from the **{report_date(sample)}** call reports, "
@@ -178,5 +180,5 @@ with screen:
         columns={v: k for k, v in columns.items()} | {"ticker": "Ticker", "bhc_name": "Holding company"})
     st.write(f"{len(shown)} of {len(data)} banks match.")
     st.dataframe(table.round(3), hide_index=True, width="stretch")
-    note = " SIVB's CAR covers day 0 only." if quarter == event_label else ""
+    note = " SVB's and Signature's CARs cover fewer than 3 days." if quarter == event_label else ""
     st.caption(f"Source: {source}.{note}")

@@ -7,10 +7,9 @@ code/06_regression.py, so failed banks are already out) on only the holding
 companies whose 12/31/2022 call reports were NOT resubmitted after Mar 9, 2023
 (resubmitted_after_event is False). Their numbers are what the market saw.
 
-At v0 only 2 banks are left (CMA, WFC), fewer than the 4 coefficients, so the
-regression cannot be estimated. The script then writes a one-row file saying so,
-instead of stopping the pipeline. In v1 (about 100 banks, ~59% not resubmitted)
-it runs the regression.
+At v0 only 2 banks were left (CMA, WFC), so it was not estimated (specs_tried.md
+#10). In the v1 full sample it runs. If fewer than 10 banks were ever left, it
+writes a one-row "not estimated" file instead of stopping the pipeline.
 
 Input : outputs/analysis_sample.csv  (code/05_build_analysis_sample.py)
 Output: outputs/regression_not_resubmitted.csv   coefficients, robust SEs, t p-values, N
@@ -29,7 +28,7 @@ sample = pd.read_csv(OUT / "analysis_sample.csv")
 # 1. Main sample (failed banks out), then keep only holding companies whose
 #    reports were not resubmitted after day 0, with every variable.
 formula = "car_0_2 ~ uninsured_dep_share + unreal_loss_to_adj_equity + log_total_assets"
-used = sample[~sample["failed_in_window"] & ~sample["resubmitted_after_event"]].dropna(
+used = sample[sample["in_main_spec"] & ~sample["resubmitted_after_event"]].dropna(
     subset=["car_0_2", "uninsured_dep_share", "unreal_loss_to_adj_equity", "log_total_assets"])
 
 # 2. Fewer than 10 banks for 4 coefficients is not a regression worth reporting

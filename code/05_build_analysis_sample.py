@@ -1,14 +1,22 @@
 """
 05_build_analysis_sample.py
 
-Merges the three pieces into one analysis file, one row per bank holding company:
-    link table      (who the 12 v0 holding companies are)   inputs/links/bank_link_v0.csv
-    measures        (12/31/2022 call report ratios)          outputs/bhc_measures_2022Q4.csv
-    event-study CAR (stock reaction, Mar 9-13, 2023)         outputs/car_0_2.csv
+Builds the v1 full-sample analysis file: one row per listed bank holding company
+with a CAR (DECISIONS.md, "v1 full sample"). Merges:
+    sample frame    (filters 1-3: NY Fed link, call report, assets >= $1bn)  outputs/v1_sample_frame.csv
+    measures        (12/31/2022 call report ratios)                           outputs/bhc_measures_2022Q4_v1.csv
+    event-study CAR (filters 4-5 and car_0_2, Mar 9-13, 2023)                 outputs/car_0_2_v1.csv
+and records how many holding companies each remaining step keeps.
 
-Output: outputs/analysis_sample.csv  (exactly 12 rows, unique bhc_rssd,
-        failed_in_window flags banks that failed during Mar 9-13, 2023,
-        resubmitted_after_event flags call reports resubmitted after Mar 9, 2023)
+Outputs: outputs/analysis_sample.csv     one row per holding company with a CAR (unique bhc_rssd), flags:
+             failed_in_window          failed during Mar 9-13, 2023 (SIVB, SBNY): out of the main spec
+             has_main_measures         uninsured share, loss ratio and size all present
+             in_main_spec              not failed and has_main_measures: the main regression sample
+             resubmitted_after_event   12/31/2022 call report resubmitted after Mar 9, 2023
+         outputs/v1_universe_counts.csv  filter 4-6 rows and the main-measure row added
+
+The v0 12-bank version of this file is in git history (commit 860cdd5 and
+earlier); its results are logged in specs_tried.md #3-#11.
 """
 
 from pathlib import Path
@@ -18,54 +26,59 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs"
+FAILED_IN_WINDOW = ["SIVB", "SBNY"]       # SIVB seized Mar 10, SBNY closed Mar 12, 2023
+EVENT_DAY = pd.Timestamp("2023-03-09")    # day 0
 
-# 1. The 12 holding companies, from the link table (one row per bank there,
-#    so keep one row per holding company).
-link = pd.read_csv(ROOT / "inputs" / "links" / "bank_link_v0.csv")
-bhcs = link[["bhc_rssd", "ticker", "bhc_name"]].drop_duplicates()
-assert bhcs["bhc_rssd"].is_unique and bhcs["ticker"].is_unique and len(bhcs) == 12
+# 1. The sample frame (filters 1-3) with its call report measures, one row per holding company.
+frame = pd.read_csv(OUT / "v1_sample_frame.csv")
+measures = pd.read_csv(OUT / "bhc_measures_2022Q4_v1.csv").drop(columns=["bhc_name", "total_assets", "permco"])
+sample = frame.merge(measures, on="bhc_rssd", how="left", validate="1:1")
+assert sample["bhc_rssd"].is_unique and sample["n_banks"].notna().all()
 
-# 2. Add the call report measures. They were built from the same link table,
-#    so every holding company must match, with the same ticker.
-measures = pd.read_csv(OUT / "bhc_measures_2022Q4.csv").drop(columns=["bhc_name"])
-sample = bhcs.merge(measures, on="bhc_rssd", how="left", validate="1:1", suffixes=("", "_measures"))
-assert (sample["ticker"] == sample["ticker_measures"]).all()
-sample = sample.drop(columns=["ticker_measures"])
-
-# 3. Add the event-study results by ticker. All 12 come from CRSP and every one
-#    must have a CAR (SIVB's covers day 0 only; see its note).
-car = pd.read_csv(OUT / "car_0_2.csv")
+# 2. Add the event study, which has one row for every company in the frame.
+car = pd.read_csv(OUT / "car_0_2_v1.csv").drop(columns=["permco"])
 car = car.rename(columns={"note": "car_note", "source": "return_source"})
-sample = sample.merge(car, on="ticker", how="left", validate="1:1")
+sample = sample.merge(car, on="bhc_rssd", how="left", validate="1:1")
+assert sample["traded_on_mar8"].notna().all(), "a company in the frame has no event-study row"
 
-# 4. Log of total assets, the size control in the regression ($ thousands as reported).
+# 3. Filters 4 and 5 (from code/04b): keep companies with a CAR.
+n_frame = len(sample)
+after_4 = sample[sample["traded_on_mar8"]]
+sample = after_4[after_4["enough_est_days"]].copy()
+assert sample["car_0_2"].notna().all() and sample["ticker"].is_unique
+
+# 4. Size control: log of total assets ($ thousands as reported).
 sample["log_total_assets"] = np.log(sample["total_assets"])
 
-# 5. Flag banks that failed inside the event window (Mar 9-13, 2023). Their own
-#    collapse is the shock, not a reaction to it, so the main regression leaves
-#    them out (instructor audit A1, DECISIONS.md "Failed-bank rule"). SBNY is
-#    listed for v1; it is not in the v0 sample.
-FAILED_IN_WINDOW = ["SIVB", "SBNY"]  # SIVB seized Mar 10, SBNY closed Mar 12, 2023
+# 5. Flags. Failed in the event window: their collapse is the shock, not a reaction
+#    to it (instructor audit A1). Main measures present: a few banks just over $1bn
+#    do not yet report uninsured deposits (the reporting cutoff uses the prior year's
+#    assets), so they cannot enter the regression. Resubmitted: instructor audit B3.
 sample["failed_in_window"] = sample["ticker"].isin(FAILED_IN_WINDOW)
-
-# 6. Flag holding companies with a bank that resubmitted its 12/31/2022 call
-#    report after day 0 (Mar 9, 2023). Our numbers are the latest version, so
-#    for these banks they may differ from what the market saw (instructor audit
-#    B3, audits/amendments_check.md). code/06d reruns the main spec without them.
-EVENT_DAY = pd.Timestamp("2023-03-09")
+assert sorted(sample.loc[sample["failed_in_window"], "ticker"]) == sorted(FAILED_IN_WINDOW)
+sample["has_main_measures"] = sample[["uninsured_dep_share", "unreal_loss_to_adj_equity", "log_total_assets"]].notna().all(axis=1)
+sample["in_main_spec"] = ~sample["failed_in_window"] & sample["has_main_measures"]
 sample["resubmitted_after_event"] = pd.to_datetime(sample["last_updated_max"]) > EVENT_DAY
 
-# 7. Checks required by the team: exactly 12 rows, one per holding company,
-#    every bank has a CAR, and SIVB is the only failed bank in v0.
-assert sample.loc[sample["failed_in_window"], "ticker"].tolist() == ["SIVB"]
-assert sample["resubmitted_after_event"].sum() == 9  # matches audits/amendments_check.md
-assert len(sample) == 12
-assert sample["bhc_rssd"].is_unique
-assert sample["car_0_2"].notna().all(), sample.loc[sample["car_0_2"].isna(), "ticker"].tolist()
+# 6. Counts for the audit trail: keep the filter 1-3 rows from code/01d and 02b, add the rest.
+counts = pd.read_csv(OUT / "v1_universe_counts.csv")
+counts = counts[counts["step"].str[:2].isin(["1.", "2.", "3."])]
+assert counts["entities"].iloc[-1] == n_frame
+new_rows = [
+    ("4. common stock traded on 2023-03-08", len(after_4)),
+    ("5. at least 200 trading days in 2022 (has a CAR)", len(sample)),
+    ("6. did not fail in the event window (SIVB, SBNY out)", int((~sample["failed_in_window"]).sum())),
+    ("7. uninsured share, loss ratio and size all reported (main regression sample)", int(sample["in_main_spec"].sum())),
+]
+counts = pd.concat([counts, pd.DataFrame(new_rows, columns=["step", "entities"])], ignore_index=True)
+counts["dropped"] = counts["entities"].shift(1) - counts["entities"]
+counts.to_csv(OUT / "v1_universe_counts.csv", index=False)
 
+# 7. Save, one row per holding company with a CAR.
 sample = sample.sort_values("ticker").reset_index(drop=True)
 sample.to_csv(OUT / "analysis_sample.csv", index=False)
-print(f"Wrote outputs/analysis_sample.csv: {len(sample)} rows, "
-      f"{sample['car_0_2'].notna().sum()} with car_0_2")
-print(sample[["ticker", "uninsured_dep_share", "unreal_loss_to_adj_equity",
-              "log_total_assets", "car_0_2"]].round(3).to_string(index=False))
+print(counts.to_string(index=False))
+print(f"Wrote outputs/analysis_sample.csv: {len(sample)} holding companies with a CAR; "
+      f"{int(sample['in_main_spec'].sum())} in the main regression")
+print("Left out for a missing main measure:",
+      sample.loc[~sample["has_main_measures"], "ticker"].tolist())

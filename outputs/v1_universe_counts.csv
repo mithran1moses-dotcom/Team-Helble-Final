@@ -2,3 +2,7 @@ step,entities,dropped
 1. NY Fed link valid on 2022-12-31,343,
 2. files a 12/31/2022 call report through at least one bank,327,16.0
 3. total assets >= $1bn at 12/31/2022,314,13.0
+4. common stock traded on 2023-03-08,308,6.0
+5. at least 200 trading days in 2022 (has a CAR),305,3.0
+"6. did not fail in the event window (SIVB, SBNY out)",303,2.0
+"7. uninsured share, loss ratio and size all reported (main regression sample)",300,3.0

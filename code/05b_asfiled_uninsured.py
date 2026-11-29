@@ -14,6 +14,7 @@ uninsured_dep_share_asfiled, the share the market could have seen:
     - not resubmitted after the event: the call-report share (already as filed)
     - resubmitted, and the 10-K figure has call-report scope: 10-K uninsured / call-report deposits
     - resubmitted, and the 10-K figure has a different scope (JPM, BAC, USB): missing
+    - resubmitted, and no 10-K figure collected (most of the v1 sample): missing
 """
 
 from pathlib import Path
@@ -26,7 +27,8 @@ OUT = ROOT / "outputs"
 # 1. Our sample and the hand-collected 10-K figures, one row each per ticker.
 sample = pd.read_csv(OUT / "analysis_sample.csv")
 tenk = pd.read_csv(ROOT / "inputs" / "asfiled" / "uninsured_10k_2022q4.csv")
-assert tenk["ticker"].is_unique and set(tenk["ticker"]) == set(sample["ticker"])
+# The 10-K figures were collected for the 12 v0 banks; all are in the full sample.
+assert tenk["ticker"].is_unique and set(tenk["ticker"]) <= set(sample["ticker"])
 df = sample[["ticker", "resubmitted_after_event", "uninsured_deposits", "total_deposits",
              "uninsured_dep_share"]].merge(
     tenk[["ticker", "filing_date", "uninsured_bn_10k", "comparable_to_call_report"]],
@@ -38,7 +40,8 @@ df["uninsured_bn_call_report"] = df["uninsured_deposits"] / 1e6
 df["pct_diff"] = df["uninsured_bn_call_report"] / df["uninsured_bn_10k"] - 1
 
 # 3. The 10-Ks were all filed before day 0, so they are numbers the market saw.
-assert (pd.to_datetime(df["filing_date"]) < pd.Timestamp("2023-03-09")).all()
+assert (pd.to_datetime(df["filing_date"].dropna()) < pd.Timestamp("2023-03-09")).all()
+df["comparable_to_call_report"] = df["comparable_to_call_report"].fillna(False).astype(bool)
 
 # 4. The as-filed share (rules in the docstring).
 asfiled_from_10k = df["uninsured_bn_10k"] * 1e6 / df["total_deposits"]

@@ -41,6 +41,11 @@ Written down and committed before the universe, the CRSP pull or any v1 regressi
 
 **Considered and not applied: a liquidity floor** (e.g. median 2022 daily dollar volume). The team chose not to use one. Filters 3 and 5 already remove the smallest and least-traded banks. Illiquid small banks stay listed in the README threats, and a with/without-liquidity-floor run can be added later as a logged robustness row.
 
+**Clarifications (Nov 29).** Spotted after the CRSP pull and before the regression ran; written down here afterwards. No rule was changed.
+- Filter 1 takes every entity in the NY Fed link file, as written. That includes 38 savings-and-loan (thrift) holding companies and a few listed banks with no holding company, alongside the bank holding companies. They own insured banks that file call reports, so the measures apply. "Holding companies" in the README covers all of them.
+- 3 holding companies pass filter 3 but report no uninsured deposits: SSBI, HMNF and PNBK, each just over $1bn. The call report's $1bn reporting threshold uses the prior year's assets. Without the main measure they cannot enter the regression. They are counted as their own step in `outputs/v1_universe_counts.csv`, not dropped silently.
+- Unusual but reported values stay in: STT (uninsured share 1.01), SCHW and FRBK (loss ratio above 1) and AMP (zero uninsured). Dropping them after seeing the data would be choosing the sample after the fact.
+
 **Who runs what.**
 - The CRSP pull (`code/03`) needs a WRDS login, so a teammate with WRDS access runs it. Raw CRSP files stay git-ignored under the license.
 - Everything else is scripted and runs without a login.
