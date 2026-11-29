@@ -16,6 +16,8 @@ Usage:
     python code/02_build_bank_measures.py FAKE 12312022   # test on fake data
     python code/02_build_bank_measures.py 2026Q3 09302026 # latest quarter, for the dashboard's
                                                           # "today" screen (instructor audit A3)
+    python code/02_build_bank_measures.py 2022Q4 12312022 v1  # v1 full sample (bank_link_v1.csv)
+                                                          # -> outputs/bhc_measures_2022Q4_v1.csv
 
 Latest quarter: the link table is as of 12/31/2022. Holding companies whose
 linked banks no longer file (SIVB failed; CMA merged into FITB) are printed and
@@ -208,20 +210,23 @@ def aggregate_to_bhc(banks: pd.DataFrame, link: pd.DataFrame, period: str,
     strict=True (2022Q4, FAKE): every holding company must keep at least one bank.
     strict=False (later quarters): holding companies with no filing bank are dropped.
     """
+    # The holding company's ID columns: v0 links carry a ticker, v1 links a CRSP PERMCO.
+    ids = ["bhc_rssd"] + [c for c in ["ticker", "bhc_name", "permco"] if c in link.columns]
+
     # Attach each linked bank's call report numbers. A linked bank that does not
     # file a call report (e.g. a non-insured-deposit trust company) is reported and dropped.
-    link = link[["ticker", "bhc_name", "bhc_rssd", "bank_rssd"]]
+    link = link[ids + ["bank_rssd"]]
     merged = link.merge(banks, on="bank_rssd", how="left", validate="1:1", indicator=True)
     not_filing = merged[merged["_merge"] == "left_only"]
     if len(not_filing):
         print("  Linked banks with no call report (dropped):")
-        print(not_filing[["ticker", "bank_rssd"]].to_string(index=False))
+        print(not_filing[ids[:2] + ["bank_rssd"]].to_string(index=False))
     merged = merged[merged["_merge"] == "both"]
 
     # Count banks behind each holding company, and how many report uninsured deposits.
     # min_count=1 keeps the sum missing when none of a BHC's banks reports a value.
     # Also keep the latest resubmission date among each holding company's banks.
-    bhc = merged.groupby(["bhc_rssd", "ticker", "bhc_name"], as_index=False).agg(
+    bhc = merged.groupby(ids, as_index=False).agg(
         n_banks=("bank_rssd", "count"),
         n_banks_uninsured_reported=("uninsured_deposits", "count"),
         last_updated_max=("last_updated", "max"),
@@ -232,8 +237,11 @@ def aggregate_to_bhc(banks: pd.DataFrame, link: pd.DataFrame, period: str,
     bhc = add_ratios(bhc)
     bhc["report_period"] = period
 
-    assert bhc["bhc_rssd"].is_unique and bhc["ticker"].is_unique
-    gone = sorted(set(link["ticker"]) - set(bhc["ticker"]))
+    assert bhc["bhc_rssd"].is_unique
+    if "ticker" in bhc.columns:
+        assert bhc["ticker"].is_unique
+    name = ids[1]  # ticker for v0, bhc_name for v1
+    gone = sorted(set(link[name]) - set(bhc[name]))
     if strict:
         assert not gone, f"holding companies with no filing bank: {gone}"
     elif gone:
@@ -244,6 +252,8 @@ def aggregate_to_bhc(banks: pd.DataFrame, link: pd.DataFrame, period: str,
 def main() -> None:
     label = sys.argv[1] if len(sys.argv) > 1 else "2022Q4"
     period = sys.argv[2] if len(sys.argv) > 2 else "12312022"
+    sample = sys.argv[3] if len(sys.argv) > 3 else "v0"  # which link table: v0 (12 banks) or v1 (full)
+    assert sample in ("v0", "v1")
     folder = ROOT / "inputs" / "call_reports" / label
 
     # Bank level: every bank in the call report data.
@@ -254,21 +264,23 @@ def main() -> None:
     print(f"Wrote {bank_path.relative_to(ROOT)}: {len(banks):,} banks")
     print(f"  with uninsured deposits reported: {banks['uninsured_deposits'].notna().sum():,}")
 
-    # Holding-company level: the v0 banks, via the link table (as of 12/31/2022).
+    # Holding-company level, via the link table (as of 12/31/2022): the 12 v0
+    # banks, or the v1 full sample (code/01d).
     if label == "FAKE":
         link_path = folder / "bank_link_FAKE.csv"
     else:
-        link_path = ROOT / "inputs" / "links" / "bank_link_v0.csv"
+        link_path = ROOT / "inputs" / "links" / f"bank_link_{sample}.csv"
     link = pd.read_csv(link_path)
     assert link["bank_rssd"].is_unique
 
-    # Only the event quarter (and the fake test) must keep all 12 holding companies.
+    # Only the event quarter (and the fake test) must keep every holding company.
     bhc = aggregate_to_bhc(banks, link, period, strict=label in ("2022Q4", "FAKE"))
-    bhc_path = ROOT / "outputs" / f"bhc_measures_{label}.csv"
+    suffix = "" if sample == "v0" else "_v1"
+    bhc_path = ROOT / "outputs" / f"bhc_measures_{label}{suffix}.csv"
     bhc.to_csv(bhc_path, index=False)
     print(f"Wrote {bhc_path.relative_to(ROOT)}: {len(bhc)} holding companies")
-    print(bhc[["ticker", "n_banks", "total_assets", "uninsured_dep_share",
-               "unreal_loss_to_adj_equity", "htm_loss_to_equity"]].round(3).to_string(index=False))
+    print(bhc[[bhc.columns[1], "n_banks", "total_assets", "uninsured_dep_share",
+               "unreal_loss_to_adj_equity", "htm_loss_to_equity"]].round(3).head(15).to_string(index=False))
 
 
 if __name__ == "__main__":
