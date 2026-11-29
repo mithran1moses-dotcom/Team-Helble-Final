@@ -24,3 +24,6 @@ outputs/*FAKE*
 inputs/prices/crsp/*
 !inputs/prices/crsp/README.md
 !inputs/prices/crsp/crsp_pull.provenance.txt
+
+# Fake CRSP test data (dev/make_fake_crsp_v1.py)
+inputs/prices/crsp_FAKE/
