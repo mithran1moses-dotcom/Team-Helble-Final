@@ -18,6 +18,7 @@ better small-sample choice, and use_t=True reports t-statistics.
 Input : outputs/analysis_sample.csv  (code/05_build_analysis_sample.py)
 Output: outputs/regression_main.csv              coefficients, robust SEs, t p-values, N
         outputs/regression_main.txt              full statsmodels summary
+        outputs/regression_main_magnitudes.csv   effect of a 1 SD change in each measure, in CAR points
         outputs/figures/scatter_loss_vs_car.png  unreal_loss_to_adj_equity vs car_0_2
 
 v0 caveat: with 11 banks and 4 coefficients, this is a pipeline check, not evidence.
@@ -60,6 +61,21 @@ table["r_squared"] = fit.rsquared
 table["banks_used"] = ", ".join(used["ticker"])
 table.to_csv(OUT / "regression_main.csv", index=False)
 (OUT / "regression_main.txt").write_text(str(fit.summary()))
+
+# 3b. Magnitudes (checklist item 7): how many CAR points a one-standard-deviation
+#     change in each measure goes with, holding the others fixed. SD is taken
+#     across the banks in the regression. The 95% interval uses the same HC3 t interval.
+ci = fit.conf_int(alpha=0.05)
+regressors = ["uninsured_dep_share", "unreal_loss_to_adj_equity", "log_total_assets"]
+magnitudes = pd.DataFrame({"term": regressors,
+                           "sd_in_sample": [used[x].std() for x in regressors],
+                           "coef": [fit.params[x] for x in regressors]})
+magnitudes["car_change_per_1sd"] = magnitudes["coef"] * magnitudes["sd_in_sample"]
+magnitudes["ci95_low_per_1sd"] = [ci.loc[x, 0] * sd for x, sd in zip(regressors, magnitudes["sd_in_sample"])]
+magnitudes["ci95_high_per_1sd"] = [ci.loc[x, 1] * sd for x, sd in zip(regressors, magnitudes["sd_in_sample"])]
+magnitudes["mean_car_0_2"] = used["car_0_2"].mean()
+magnitudes["n_obs"] = int(fit.nobs)
+magnitudes.to_csv(OUT / "regression_main_magnitudes.csv", index=False)
 
 # 4. Scatter: x = main loss ratio, y = CAR. Dot area grows with the uninsured
 #    deposit share; each dot is labeled with its ticker. The banks in the main
@@ -105,4 +121,6 @@ fig.savefig(OUT / "figures" / "scatter_loss_vs_car.png", dpi=200)
 print(f"Regression on {int(fit.nobs)} banks, failed banks excluded (HC3 robust SEs, t p-values):")
 print(table[["term", "coef", "robust_se", "t_stat", "p_value"]].round(4).to_string(index=False))
 print(f"R-squared: {fit.rsquared:.3f}")
-print("Wrote outputs/regression_main.csv, regression_main.txt, figures/scatter_loss_vs_car.png")
+print("Per 1 SD of each measure (CAR points, 95% CI):")
+print(magnitudes[["term", "sd_in_sample", "car_change_per_1sd", "ci95_low_per_1sd", "ci95_high_per_1sd"]].round(4).to_string(index=False))
+print("Wrote outputs/regression_main.csv, regression_main.txt, regression_main_magnitudes.csv, figures/scatter_loss_vs_car.png")
