@@ -6,7 +6,7 @@ Draft started 2026-11-23 by Lucas Koranda with Claude Code, on branch `v0-pipeli
 
 | ID | Finding | Status | Where |
 |---|---|---|---|
-| B1 | v1 is not on the full sample | **Fixed**: full sample run (300 banks in the main spec); hand-checked sample of v1 links still open | below |
+| B1 | v1 is not on the full sample | **Fixed**: full sample run (300 banks in the main spec); 20 random v1 links hand-checked on NIC, 20 of 20 confirmed (`audits/link_check_v1.md`) | below |
 | B2 | Live dashboard deploys from `main`; the work is not on `main` | **Fixed**: PR #9 merged (`3b615a2`), live app checked 11/29; PR #6 merged (`60fdeab`) | below |
 | B3 | Call reports include resubmissions made after the event | **Fixed at v0**: flag and robustness row (`1bb2c48`); as-filed 10-K values and robustness row (`9bec056`); full-sample values open | below |
 | B4 | The CAR hand check is still the auditor's | **Fixed**: KEY and BCML recomputed in Excel, match to all decimals shown; signed in `audits/car_hand_check.md` | below |
@@ -41,7 +41,7 @@ Draft started 2026-11-23 by Lucas Koranda with Claude Code, on branch `v0-pipeli
 - 3 banks just over $1bn have no uninsured-deposit figure yet, and are counted out.
 - A few unusual but reported values are kept (STT, SCHW, FRBK, AMP).
 
-**Still open:** a hand check of a random sample of about 20 v1 links on NIC/FDIC (owner: Lucas). The scripted links reproduce the 19 hand-checked v0 links, but no v1-only link has been checked by a person yet.
+**Links hand-checked.** The scripted links reproduce the 19 hand-checked v0 links. For the v1-only links, `dev/build_link_check_v1.py` drew 20 at random (seed 331) from the 347 links of the 289 non-v0 holding companies in the main regression. Lucas Koranda checked each on FFIEC NIC as of 12/31/2022, a source the script never used, on 2026-11-30: **20 of 20 confirmed** (`audits/link_check_v1.md`). Later closures and one ticker change are noted there; none affects a 12/31/2022 link.
 
 ## B2 · Fixed: the work is on `main` and the live app shows it
 
