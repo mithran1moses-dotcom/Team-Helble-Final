@@ -34,7 +34,7 @@ When discussing the innovation ecosystem, in particular Silicon Valley and the B
 ## Necessary Data
 
 ##### **Unit of Observation**: A singular publicly traded U.S. Bank Holding Company (`bhc_rssd`).
-*Rationale*: Stock tickers belong to the parent holding company while quarterly Call Reports are filed by individual bank subsidiaries. To derive this number, we sum subsidiary balance sheets up to `bhc_rssd` first and compute financial ratios afterward. (ex. 12 holding companies in v0 aggregate 21 underlying bank subsidiaries).
+*Rationale*: Stock tickers belong to the parent holding company while quarterly Call Reports are filed by individual bank subsidiaries. To derive this number, we sum subsidiary balance sheets up to `bhc_rssd` first and compute financial ratios afterward. (ex. 12 holding companies in v0 aggregate 21 underlying bank subsidiaries; in the final run, the 300 holding companies in the main regression aggregate 365 bank subsidiaries).
 
 | Column | Role | Definition |
 |---|---|---|
@@ -55,31 +55,31 @@ When discussing the innovation ecosystem, in particular Silicon Valley and the B
 | JPM | 3,202,004,920 | 0.536 | 0.150 | 0.121 | −0.017 |
 | ZION | 89,544,919 | 0.498 | 0.232 | −0.023 | −0.358 |
 
-Zions is the only bank in the sample with a negative HTM loss. This shows its held-to-maturity bonds were worth slightly more than cost. We have to keep this sign instead of rounding it up to zero because the gain is small next to its $1.6 billion in AFS losses.
+Zions is one of only two banks in the final 300-bank sample (with Equity Bancshares, EQBK) with a negative HTM loss. This shows its held-to-maturity bonds were worth slightly more than cost. We have to keep this sign instead of rounding it up to zero because the gain is small next to its $1.6 billion in AFS losses.
 
 ### Sample Period
 * **Primary event window (MVP):** **March 9, 10, and 13, 2023** Trading days `0` to `+2`. Day 0 captures SVB's initial stock collapse whereas Day +1 captures its FDIC seizure on March 10. Day +2 captures the Monday market reaction to Signature Bank's Sunday closure and federal backstop. It stops before Credit Suisse's crisis on March 15.
-* **Stretch event window:** **May 1, 2023** First Republic Bank's failure, paired with `03/31/2023` (Q1 2023) Call Reports.
+* **Stretch event window (not pursued):** **May 1, 2023** First Republic Bank's failure, paired with `03/31/2023` (Q1 2023) Call Reports.
 * **Estimation window:** **Calendar year 2022**. Daily market model against `SPY`.
 * **Balance-sheet snapshot dates:** **`12/31/2022` (Q4 2022)** for the March 2023 event study, and **`09/30/2026` (Q3 2026)**. These are the latest published quarterly filings for the live current-day fragility screen.
 
 ### Sample Conditions
 * **Industry & listing status:** Publicly traded U.S. bank holding companies matched between FFIEC regulatory filings and CRSP equity returns.
-* **Sample scale:** A 12-bank verification sample (`JPM`, `BAC`, `WFC`, `USB`, `PNC`, `TFC`, `FITB`, `KEY`, `ZION`, `WAL`, `CMA`, `SIVB`) in v0. Expands to all eligible listed U.S. banks (~100 banks) for the full analysis.
+* **Sample scale:** A 12-bank verification sample (`JPM`, `BAC`, `WFC`, `USB`, `PNC`, `TFC`, `FITB`, `KEY`, `ZION`, `WAL`, `CMA`, `SIVB`) in v0. The final run uses every eligible listed U.S. bank holding company: 343 with a NY Fed link narrow to **300** in the main regression (every step counted in `outputs/v1_universe_counts.csv`).
 * **Asset reporting cutoff:** Only banks with at least \$1 billion in total assets report uninsured deposits on Call Reports, so banks below \$1 billion have no uninsured deposit data.
-* **Return history & liquidity:** Banks must have at least 200 days of 2022 daily returns to estimate market-model betas, plus minimum market-cap and trading-volume filters so thinly traded micro-cap stocks do not add noise.
+* **Return history & trading:** Banks must have traded on March 8, 2023 (the day before the event) and have at least 200 days of 2022 daily returns to estimate market-model betas. The team decided against a market-cap or trading-volume floor (`DECISIONS.md`, "v1 full sample").
 
 ### Must-Have and Nice-to-Have Variables
 * **Must-have variables:** We need to collect data on daily bank stock returns, `SPY` daily market returns, uninsured deposits, total deposits. Also track HTM and AFS amortized cost and fair value, book equity, and total assets.
-* **Nice-to-have variables:** It would be good to have market capitalization and average daily dollar trading volume (to filter out illiquid micro-cap banks) and a second event window around First Republic's collapse on May 1, 2023.
+* **Nice-to-have variables:** It would be good to have market capitalization and average daily dollar trading volume (to filter out illiquid micro-cap banks) and a second event window around First Republic's collapse on May 1, 2023. Neither was used in the final run.
 
 ### Data Possessed and Needing Acquisition
-* **What we have:** Q4 2022 (`12/31/2022`) FFIEC Call Reports, the NY Fed CRSP–FRB crosswalk, FFIEC NIC bank-to-holding-company link tables, and daily CRSP returns (including delisted banks) for our 12-bank v0 sample.
-* **What we need:** The full cross-section of ~100 listed bank tickers from CRSP for the MVP, Q1 2023 (`03/31/2023`). We also need to acquire Call Reports if adding the First Republic stretch event, and the latest **Q3 2026 (`09/30/2026`)** FFIEC Call Report bulk download for the live dashboard screen.
+* **What we have (final run):** Q4 2022 (`12/31/2022`) and Q3 2026 (`09/30/2026`) FFIEC Call Reports, the NY Fed CRSP–FRB crosswalk, the FDIC's 12/31/2022 bank-to-holding-company records, and daily CRSP returns (including delisted banks) for all 314 holding companies with assets of $1 billion or more.
+* **What we still need:** Nothing for the main analysis. Q1 2023 (`03/31/2023`) Call Reports would only be needed for the First Republic stretch event, which we did not pursue.
 
 ### Plan to Collect Data Moving Forward
 * **Balance sheets:** Download the free single period Call Reports (Tab-Delimited file) bulk zip files directly from the FFIEC Central Data Repository (`cdr.ffiec.gov/public/pws/downloadbulkdata.aspx`) for `12/31/2022` and `09/30/2026`.
-* **Regulatory-to-equity links:** Pull the FFIEC NIC attributes file and the NY Fed CRSP–FRB link crosswalk (`newyorkfed.org/research/banking_research/crsp-frb`) to map subsidiary `RSSD` IDs to parent `bhc_rssd` and stock `PERMNO`.
+* **Regulatory-to-equity links:** The NY Fed CRSP–FRB link crosswalk (`newyorkfed.org/research/banking_research/crsp-frb`) maps each listed holding company `bhc_rssd` to its stock (`PERMCO`/`PERMNO`). In the final run, each bank subsidiary is mapped to its parent through the FDIC BankFind API's 12/31/2022 holding-company field (`RSSDHCR`), which replaced the hand-downloaded FFIEC NIC files used in v0.
 * **Stock returns:** Query CRSP daily stock files via Wharton Research Data Services (WRDS), which retains delisted banks (SIVB, SBNY, FRC, PACW, CMA) so failed institutions are not dropped. Stocks are matched by PERMNO via PERMCO (can never be by ticker, as delisted tickers can be reused) and benchmarked against SPY (PERMNO 84398) from CRSP. This includes CRSP delisting returns.
 
 ### Raw Inputs and Storage
@@ -87,7 +87,7 @@ Zions is the only bank in the sample with a negative HTM loss. This shows its he
 | Raw Input | File Format & Source | Location in Repo |
 |---|---|---|
 | Quarterly Call Reports (`12/31/2022`, `09/30/2026`) | Tab-delimited `.txt` schedules (FFIEC CDR) | `inputs/call_reports/` |
-| Bank-to-BHC & Ticker Crosswalks | `.csv` link tables (FFIEC NIC & NY Fed) | `inputs/links/` |
+| Bank-to-BHC & Ticker Crosswalks | `.csv` link tables (NY Fed & FDIC BankFind; FFIEC NIC in v0) | `inputs/links/` |
 | Daily Bank & SPY (PERMNO 84398) Returns | .parquet/.csv extracts (CRSP via WRDS, matched by PERMNO, with delisting returns) | `inputs/prices/crsp/` (licensed, gitignored) |
 
 ---
@@ -99,29 +99,29 @@ Running `python run_all.py` rebuilds every intermediate table, regression output
 
 | Step | Script in `code/` | Transformation |
 |---|---|---|
-| 1 | `01a_download_nyfed_link.py`, `01b_build_link_table.py` | Map each stock ticker (`PERMNO`) to its parent `bhc_rssd` and collect all child bank subsidiaries (`12 BHCs -> 21 subsidiaries` in v0) |
+| 1 | `01a_download_nyfed_link.py`, `01c_download_fdic_holders.py`, `01d_build_link_table_v1.py` | Map each stock (`PERMCO`) to its parent `bhc_rssd` and collect all child bank subsidiaries (`12 BHCs -> 21 subsidiaries` in v0 with `01b`; `327 BHCs -> 392 subsidiaries` in the final run) |
 | 2 | `02_build_bank_measures.py` | Sum subsidiary Call Reports to `bhc_rssd` and compute `uninsured_dep_share`, `unreal_loss_to_adj_equity`, and `htm_loss_to_equity` |
-| 3 | `03_download_crsp.py` | Pull 2022–2023 daily returns (including delisting returns) for sample banks and `SPY` via WRDS |
-| 4 | `04_event_study.py` | Fit 2022 market-model betas against `SPY`, drop CRSP no-trade days (`price < 0`), and sum abnormal returns into `car_0_2` |
-| 5 | `05_build_analysis_sample.py` | Merge `12/31/2022` balance-sheet ratios with `car_0_2` into one clean row per BHC |
+| 3 | `03b_download_crsp_v1.py` | Pull 2022–2023 daily returns (including delisting returns) for sample banks and `SPY` via WRDS |
+| 4 | `04b_event_study_v1.py` | Fit 2022 market-model betas against `SPY`, drop CRSP no-trade days (`price < 0`), and sum abnormal returns into `car_0_2` |
+| 5 | `05_build_analysis_sample.py` | Merge `12/31/2022` balance-sheet ratios with `car_0_2` into one clean row per BHC and apply the trading filters |
 | 6 | `06_regression.py` | Estimate the cross-sectional regression and export `outputs/regression_main.csv`, `regression_main.txt`, and `outputs/figures/scatter_loss_vs_car.png` |
-| 7 | `07_current_screen.py` *(planned)* | Apply Step 2 fragility ratios to the `09/30/2026` Call Report for the live dashboard screen |
+| 7 | `05c_today_screen.py` | Apply Step 2 fragility ratios to the `09/30/2026` Call Report for the live dashboard screen |
 
 ### Statistical Model & Why It Fits
-To test whether unrealized securities losses amplify the stock-price penalty of uninsured deposit reliance during the March 2023 crisis, we estimate cross-sectional OLS regressions across all publicly traded U.S. BHCs ($N \approx 100$) using pre-crisis `12/31/2022` balance-sheet characteristics:
+To test whether unrealized securities losses amplify the stock-price penalty of uninsured deposit reliance during the March 2023 crisis, we estimate cross-sectional OLS regressions across all publicly traded U.S. BHCs ($N = 300$ in the final run) using pre-crisis `12/31/2022` balance-sheet characteristics:
 
 $$\text{CAR}_i = \alpha + \beta_1 \text{UninsuredShare}_i + \beta_2 \text{LossRatio}_i + \beta_3 \left(\text{UninsuredShare}_i \times \text{LossRatio}_i\right) + \gamma' \mathbf{X}_i + \varepsilon_i$$
 
 * **Dependent Variable ($\text{CAR}_i$):** Cumulative abnormal return over March 9, 10, and 13, 2023 (days 0 to +2), estimated via a market model against SPY over calendar year 2022 (251 trading days).
 * **Key Regressors:** $\text{UninsuredShare}_i$ (uninsured domestic deposits / total deposits) and $\text{LossRatio}_i$ (AFS + HTM unrealized losses / (book equity + AFS losses)), plus their interaction $\text{UninsuredShare}_i \times \text{LossRatio}_i$. A negative $\beta_3$ confirms that run sensitivity steepens as mark-to-market losses erode capital buffers.
-* **Controls ($\mathbf{X}_i$):** Log total assets, with HC1 heteroskedasticity-robust standard errors. We report the additive model in Column (1) and the full interaction specification in Column (2). v0 runs only the additive model.
+* **Controls ($\mathbf{X}_i$):** Log total assets, with HC3 heteroskedasticity-robust standard errors and t-based p-values. The final run reports the additive model (no interaction term), with every specification logged in `specs_tried.md`.
 
 #### Rationale for a Tight Three-Day Cross-Sectional Regression
 Short event windows isolate the market’s immediate reaction to run risk from unrelated shocks. Over the three trading days March 9, 10, and 13, 2023, banks’ balance sheets are fixed at their `12/31/2022` values. Management has no time to raise capital or restructure bond portfolios, meaning cross-sectional return differences reflect how investors judged each bank’s pre-existing exposure. A longer window would mix that initial repricing with new information. Examples include the Credit Suisse shock on March 15 and banks actively changing their positions. Comparing banks against each other in a cross-section directly tests whether uninsured deposit share and unrealized bond losses explain which banks were punished more. This is all after controlling for bank size.
 
 
-### Forward Looking Vulnerability Screen (`07_current_screen.py`)
-To identify which listed BHCs exhibit March 2023 style fragility today, `07_current_screen.py` takes the `09/30/2026` FFIEC Call Reports and FR Y-9C filings and produces three outputs per bank:
+### Forward Looking Vulnerability Screen (`05c_today_screen.py`)
+As built, `05c_today_screen.py` computes the same two ratios from the `09/30/2026` FFIEC Call Reports for the 251 sample holding companies that still file (`outputs/today_screen.csv`), and the dashboard lets users filter them with minimum-share sliders. The three outputs below were the original plan and were not built:
 1. **Model-Implied Crisis CAR ($\widehat{\text{CAR}}_{i,\text{2026Q3}}$):** Applies the fitted March 2023 regression coefficients ($\hat{\alpha}, \hat{\beta}_1, \hat{\beta}_2, \hat{\beta}_3, \hat{\gamma}$) to each BHC's `09/30/2026` ratios and controls to rank banks by predicted crisis decrease.
 2. **Pre-Crisis Benchmarked Z-Score:** Standardizes `09/30/2026` uninsured deposit share and loss ratio against the fixed `12/31/2022` cross-sectional distribution to flag banks exceeding the 90th percentile of pre-crisis fragility (and compares each bank directly to `SIVB`, `SBNY`, and `FRC` as of `2022Q4`).
 3. **2×2 Quadrant Assignment:** Categorizes every BHC into *Dual Fragility*, *Funding-Exposed*, *Rate-Exposed*, or *Resilient* using `2022Q4` 75th-percentile thresholds to power the watch-list filters in our dashboard.
@@ -131,11 +131,11 @@ To identify which listed BHCs exhibit March 2023 style fragility today, `07_curr
 | Potential Auditor Critique | How Our Design Handles It |
 |---|---|
 | **Call-report timing / look-ahead bias** | Event-study predictors come strictly from `12/31/2022` filings (and `03/31/2023` for the May 1 First Republic stretch event), ensuring zero post-shock information leaks into predictors. |
-| **ID link quality** | We join FFIEC NIC subsidiary-to-parent files with the NY Fed CRSP–FRB crosswalk, report the exact match rate, and hand-check the links. In v0 all 21 links were checked against NIC and FDIC records (`audits/link_check_sheet.md`). |
-| **Small, illiquid banks with noisy returns** | In v1, banks under $\$1\text{B}$ will be excluded because they do not report uninsured deposits, and we will apply minimum market-cap and volume filters logged in `specs_tried.md`. |
+| **ID link quality** | We join the FDIC's subsidiary-to-parent records with the NY Fed CRSP–FRB crosswalk, report every step's count, and hand-check the links. In v0 all 21 links were checked against NIC and FDIC records (`audits/link_check_sheet.md`); in the final run, 20 randomly drawn links were checked on NIC, 20 of 20 confirmed (`audits/link_check_v1.md`). |
+| **Small, illiquid banks with noisy returns** | Banks under $\$1\text{B}$ are excluded because they do not report uninsured deposits. Banks must have traded on March 8, 2023 and on at least 200 days in 2022. There is no market-cap or volume floor (a team decision in `DECISIONS.md`). |
 | **Survivorship bias** | Switching from `yfinance` to CRSP via WRDS retains delisted and failed banks in the sample (`SIVB` and `CMA` in v0; `SBNY`, `FRC` and `PACW` in v1). |
-| **SIVB trading halt after March 9** | `SIVB` had no trades on March 10 (`price < 0` in CRSP) prior to FDIC receivership, so `04_event_study.py` drops March 10 and `SIVB`'s CAR reflects day 0 only. We flag `SIVB`, and in v1 we will report regressions **with and without `SIVB`**. |
-| **Partial subsidiary reporting** | Only bank subsidiaries with at least $1 billion in assets report uninsured deposits, but total deposits are summed over every subsidiary. A holding company with a non-reporting subsidiary (JPM, CMA and WFC in v0) can therefore have its uninsured share understated. In the full sample we also compute the share using only reporting subsidiaries and compare the two. |
+| **SIVB trading halt after March 9** | `SIVB` had no trades on March 10 (`price < 0` in CRSP) prior to FDIC receivership, so `04_event_study.py` drops March 10 and `SIVB`'s CAR reflects day 0 only. Banks that failed inside the event window (`SIVB`, `SBNY`) are left out of the main regression and put back in as a robustness check (`specs_tried.md` #13). |
+| **Partial subsidiary reporting** | Only bank subsidiaries with at least $1 billion in assets report uninsured deposits, but total deposits are summed over every subsidiary. A holding company with a non-reporting subsidiary (JPM, CMA and WFC in v0) can therefore have its uninsured share understated. In the final run this applies to 19 of the 300 holding companies; the reporting-subsidiaries-only comparison was not run. |
 | **Specification searching & LLM leakage** | Every regression and chart specification is logged in `specs_tried.md`. A coding agent helped write pipeline scripts verified against hand-computed fake-data tests; no LLM generates data or estimates. |
 
 ## Dashboard Mockup
