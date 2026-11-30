@@ -5,9 +5,9 @@ Builds the class presentation, Team-Helble-Final-Presentation.pptx, from the
 files in outputs/. Every number on a slide is read from outputs/, so rerunning
 this script after the pipeline refreshes every slide.
 
-Four slides for a 9-minute talk, following the instructor's guidance for the
-Dec 1/3 presentations: a hook, the approach (brief), what we found, what it means.
-No bios. The dashboard holds the full detail (robustness tables, the full screen);
+Six slides for a 9-minute talk, following the instructor's guidance for the
+Dec 1/3 presentations: a title slide, a problem statement summarizing the project,
+then a hook, the approach (brief), what we found, what it means. No bios. The dashboard holds the full detail (robustness tables, the full screen);
 the slides only point to it. Speaker notes on each slide give the timing.
 
 Inputs : outputs/analysis_sample.csv, regression_main.csv, regression_with_failed.csv,
@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs"
 DECK = ROOT / "Team-Helble-Final-Presentation.pptx"
 DASHBOARD = "team-helble-final.streamlit.app"
-SCREEN_CUTOFF = 0.40  # slide 4: banks with both measures at or above this today (same as both dashboard sliders at 0.40)
+SCREEN_CUTOFF = 0.40  # slide 6: banks with both measures at or above this today (same as both dashboard sliders at 0.40)
 
 # Palette: white background, deep teal for structure, orange only for SVB and warnings.
 INK, TEAL, TINT, ORANGE, MUTED, WHITE = "1B2B34", "0B5563", "E6F0F1", "D9662B", "5F6F76", "FFFFFF"
@@ -51,6 +51,8 @@ counts = pd.read_csv(OUT / "v1_universe_counts.csv")
 svb = sample.set_index("ticker").loc["SIVB"]
 others = sample[sample["in_main_spec"]]  # the banks in the main regression
 n_main = int(main["n_obs"].iloc[0])
+report_date = str(today["report_period"].iloc[0]).zfill(8)           # latest call reports, e.g. 09302026
+report_date = f"{report_date[:2]}/{report_date[2:4]}/{report_date[4:]}"
 
 # The slide titles state these results. Stop if a rerun ever changes them, so a
 # title can never contradict the numbers under it.
@@ -163,10 +165,57 @@ def table(slide, x, y, w, rows, col_w, header_fill=TEAL, size=14, highlight_row=
     return t
 
 
-# ---------------------------------------------------------------- 1. hook: SVB, and the question
-s = new_slide(1, "Team Helble  ·  Bank fragility: SVB, and who's next", "SVB had both vulnerabilities at once",
+# ---------------------------------------------------------------- 1. title
+s = prs.slides.add_slide(BLANK)
+box(s, 0, 0, 5.6, 7.5, TEAL, MSO_SHAPE.RECTANGLE)
+text(s, 0.6, 0.7, 4.6, 0.4, "TEAM HELBLE  ·  FIN 331  ·  SEED 6", size=12, color="CFE3E6", bold=True)
+text(s, 0.6, 2.1, 4.6, 2.4, ["Bank Fragility:", "SVB, and", "Who's Next"], size=40, font=HEAD, color=WHITE)
+text(s, 0.6, 6.4, 4.6, 0.6, f"Live dashboard: {DASHBOARD}", size=14, color="CFE3E6")
+text(s, 6.3, 2.0, 6.4, 2.6, [
+    ("The question", {"size": 14, "bold": True, "color": TEAL}),
+    ("When SVB failed in March 2023, did listed banks with more uninsured deposits "
+     "and larger unrealized securities losses fall more?", {"size": 22, "font": HEAD}),
+    ("And using the same measures, which banks look most fragile today?", {"size": 22, "font": HEAD}),
+])
+text(s, 6.3, 5.2, 6.4, 1.4, [
+    ("Marc Chammas  ·  Mithran Moses", {"size": 16, "space_after": 2}),
+    ("Lucas Koranda  ·  Riley Stone", {"size": 16, "space_after": 4}),
+    (f"Event study of {n_main} U.S. listed bank holding companies", {"size": 14, "color": MUTED}),
+])
+s.notes_slide.notes_text_frame.text = (
+    "About 15 seconds. No bios: say the title and the question, then move on.")
+
+# ---------------------------------------------------------------- 2. problem statement: the project on one slide
+s = new_slide(2, "Problem statement", "What we set out to solve, and how",
+              "PROPOSAL.md; DECISIONS.md; outputs/regression_main.csv, today_screen.csv", (
+                  "About 1 minute: the whole project in four boxes. The problem: in March 2023, depositors ran on "
+                  "SVB in hours, and regulators had to backstop all depositors. The question: did the market "
+                  "punish other banks that looked like SVB on paper, and who looks like that now? How: we take "
+                  "each bank's balance sheet from the last call report before the run, measure each stock's "
+                  "drop beyond what the market predicts, and compare across all listed banks. What we built: "
+                  "the estimates, a screen on the latest call reports, and the live dashboard. Our hypothesis "
+                  "was that neither measure would matter much."))
+panels = [
+    ("The problem", "SVB's depositors ran within hours in March 2023, and regulators had to back all "
+     "deposits. Supervisors and investors need to spot SVB-like banks before a run, from public data."),
+    ("Our question", "Did listed banks with more uninsured deposits and larger unrealized bond losses see "
+     "their stock fall more? Which banks look like that today? Our hypothesis: neither would matter much."),
+    ("How we did it", f"12/31/2022 call reports linked to CRSP stock returns. We regress each bank's "
+     f"abnormal return over Mar 9-13, 2023 on the two measures and size, across {n_main} banks."),
+    ("What we built", f"Estimates of how much each measure mattered, a screen of {len(today)} banks on "
+     f"the {report_date} call reports, and a live dashboard with every result."),
+]
+for i, (head_text, body) in enumerate(panels):
+    x, y = 0.6 + (i % 2) * 6.15, 1.9 + (i // 2) * 2.5
+    box(s, x, y, 5.95, 2.35, TINT)
+    badge(s, x + 0.3, y + 0.3, str(i + 1))
+    text(s, x + 1.05, y + 0.33, 4.6, 0.5, head_text, size=20, bold=True, font=HEAD, color=INK)
+    text(s, x + 1.05, y + 0.9, 4.6, 1.3, body, size=15, color=INK)
+
+# ---------------------------------------------------------------- 3. hook: SVB, and the question
+s = new_slide(3, "Why SVB", "SVB had both vulnerabilities at once",
               "outputs/analysis_sample.csv (12/31/2022 call reports; CRSP returns)", (
-                  "About 1.5 minutes. No intros. Open with SVB: on its last call report before it failed, 94% "
+                  "About 1 minute. Open with SVB: on its last call report before it failed, 94% "
                   "of its deposits were uninsured, and its unrealized bond losses nearly equaled its equity. "
                   "Point at the medians: the typical listed bank was far from SVB on both. Then ask the "
                   "question at the bottom: did banks that looked more like SVB fall more in those three days, "
@@ -190,11 +239,11 @@ for i, (label, value, median, why) in enumerate(cards):
 text(s, 0.6, 6.15, 12.1, 0.6, "Did banks that looked like SVB fall more? And which ones look like it today?",
      size=22, font=HEAD, italic=True, color=TEAL)
 
-# ---------------------------------------------------------------- 2. approach (brief) and the sample
+# ---------------------------------------------------------------- 4. approach (brief) and the sample
 c = counts.set_index(counts["step"].str[:1])
-s = new_slide(2, "Our approach", f"{n_main} listed banks, one three-day window",
+s = new_slide(4, "Our approach", f"{n_main} listed banks, one three-day window",
               "code/02, 04b, 06; outputs/v1_universe_counts.csv; DECISIONS.md (\"v1 full sample\")", (
-                  "About 1.5 minutes; keep it short. Left: four steps. Call reports are filed by banks, but the "
+                  "About 1 minute; keep it short. Left: four steps. Call reports are filed by banks, but the "
                   "stock belongs to the holding company, so we add up each company's banks first. We match to "
                   "CRSP by ID, never by ticker, so failed banks stay in. The market model is fit on 2022; the "
                   "window is Mar 9, 10 and 13, before Credit Suisse. SVB and Signature failed inside the window: "
@@ -228,8 +277,8 @@ for k, (label, n) in enumerate(funnel):
 text(s, 0.6, 6.5, 12.1, 0.4, "Loss ratio = (HTM loss + AFS loss) / (total equity + AFS loss).  "
      "Every filter step is counted in outputs/v1_universe_counts.csv.", size=12, color=MUTED)
 
-# ---------------------------------------------------------------- 3. what we found
-s = new_slide(3, "What we found", "Uninsured deposits predicted the drop; bond losses did not",
+# ---------------------------------------------------------------- 5. what we found
+s = new_slide(5, "What we found", "Uninsured deposits predicted the drop; bond losses did not",
               "outputs/analysis_sample.csv, regression_main.csv, regression_main_magnitudes.csv, "
               "regression_with_failed.csv, regression_not_resubmitted.csv", (
                   "About 3 minutes: this is the main slide. The chart: each dot is a bank. Bond losses on the "
@@ -304,9 +353,7 @@ text(s, 9.3, 5.65, 3.2, 1.0,
      size=11, color=INK)
 assert with_failed.loc["uninsured_dep_share", "coef"] < 0 and notres.loc["uninsured_dep_share", "coef"] < 0
 
-# ---------------------------------------------------------------- 4. what it means, and who looks like SVB today
-report_date = str(today["report_period"].iloc[0]).zfill(8)
-report_date = f"{report_date[:2]}/{report_date[2:4]}/{report_date[4:]}"
+# ---------------------------------------------------------------- 6. what it means, and who looks like SVB today
 both = today[(today["uninsured_dep_share"] >= SCREEN_CUTOFF) & (today["unreal_loss_to_adj_equity"] >= SCREEN_CUTOFF)]
 both = both.sort_values("unreal_loss_to_adj_equity", ascending=False)
 assert len(both) >= 1, "no bank above the screen cutoff: rethink this slide"
@@ -314,10 +361,10 @@ assert len(both) >= 1, "no bank above the screen cutoff: rethink this slide"
 assert ((both["uninsured_dep_share"] <= svb["uninsured_dep_share"] - 0.20)
         | (both["unreal_loss_to_adj_equity"] <= svb["unreal_loss_to_adj_equity"] - 0.20)).all()
 cut = pct(SCREEN_CUTOFF)
-s = new_slide(4, "What it means", "The ratios show who can run. They don't yet show who will.",
+s = new_slide(6, "What it means", "The ratios show who can run. They don't yet show who will.",
               f"outputs/regression_main_magnitudes.csv, today_screen.csv ({report_date} call reports); "
               "SVB from outputs/analysis_sample.csv", (
-                  "About 2.5 minutes, then questions. Left: the takeaway. Uninsured deposits did predict who "
+                  "About 2 minutes, then questions. Left: the takeaway. Uninsured deposits did predict who "
                   "the market punished, by a modest amount; bond losses did not. Our hypothesis expected "
                   "neither to matter, so the data partly reject it. Exposure on paper is not the same as a run. "
                   f"Right: the same two measures on the latest call reports ({report_date}). These banks are at "
