@@ -29,14 +29,16 @@ Each sheet lists the bank's and SPY's daily CRSP returns: 251 rows for 2022, the
 
 ## Results
 
-The pipeline values are from `outputs/car_0_2_v1.csv`. Fill in the spreadsheet values from cells H2, H3 and H5 of each sheet:
+The pipeline values are from `outputs/car_0_2_v1.csv`. The spreadsheet values were read from cells H2, H3 and H5 of each sheet in Excel:
 
 | Bank | Pipeline alpha | Pipeline beta | Pipeline `car_0_2` | Spreadsheet alpha (H3) | Spreadsheet beta (H2) | Spreadsheet CAR (H5) | Match to 4 decimals? |
 |---|---|---|---|---|---|---|---|
-| KEY | −0.000014 | 1.039499 | −0.334754 | | | | |
-| BCML | 0.000507 | 0.424273 | −0.124127 | | | | |
+| KEY | −0.000014 | 1.039499 | −0.334754 | −0.0000145 | 1.039499 | −0.334754 | Yes |
+| BCML | 0.000507 | 0.424273 | −0.124127 | 0.000507 | 0.424273 | −0.124127 | Yes |
 
-**Checked by:** _name, date_. Open the workbook in Excel, confirm H4 reads 251, read H2, H3 and H5 on both sheets, fill in the table, and sign.
+On both sheets H4 (estimation days) reads 251 and H7 (spreadsheet CAR − pipeline CAR) reads 0. Excel shows the CAR as −0.334753623 for KEY and −0.124127433 for BCML, the same as the pipeline to all 9 decimals shown.
+
+**Checked by:** Lucas Koranda, 2026-11-30. I opened the workbook in Excel and read H2–H7 on the KEY and BCML sheets.
 
 ## Related evidence
 
