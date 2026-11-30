@@ -9,7 +9,7 @@ Draft started 2026-11-23 by Lucas Koranda with Claude Code, on branch `v0-pipeli
 | B1 | v1 is not on the full sample | **Fixed**: full sample run (300 banks in the main spec); hand-checked sample of v1 links still open | below |
 | B2 | Live dashboard deploys from `main`; the work is not on `main` | **Fixed**: PR #9 merged (`3b615a2`), live app checked 11/29; PR #6 merged (`60fdeab`) | below |
 | B3 | Call reports include resubmissions made after the event | **Fixed at v0**: flag and robustness row (`1bb2c48`); as-filed 10-K values and robustness row (`9bec056`); full-sample values open | below |
-| B4 | The CAR hand check is still the auditor's | **Open** | below |
+| B4 | The CAR hand check is still the auditor's | **Fixed**: KEY and BCML recomputed in Excel, match to all decimals shown; signed in `audits/car_hand_check.md` | below |
 | CP2 A3 | Proposal hypothesis; "today" screen | **Fixed**: screen (`9932a41`); hypothesis (`23bb04c`, `da7732e`) | below |
 
 ## B1 · Fixed: v1 runs on the full sample
@@ -71,16 +71,12 @@ Draft started 2026-11-23 by Lucas Koranda with Claude Code, on branch `v0-pipeli
 - **Robustness row** (`code/06e_robustness_asfiled_uninsured.py`, `specs_tried.md` #11 → `outputs/regression_asfiled_uninsured.csv`). This reruns the main spec with the as-filed share where available. The uninsured slope goes from −0.15 (p = 0.89) to −0.40 (p = 0.77); the loss-ratio and size slopes barely move. The README threats list says so.
 - **Still open for v1:** the 10-K figures for the full sample, or a stated rule for banks without a same-scope figure. Whether the FR Y-9C has a usable uninsured-deposit item is not checked yet. Owner: Lucas.
 
-## B4 · Open: our own CAR hand check
+## B4 · Fixed: our own CAR hand check, in Excel
 
-**Plan:**
-1. Recompute KEY's `car_0_2` in a spreadsheet from its CRSP daily returns and SPY: market model on 2022, then the abnormal returns on Mar 9, 10 and 13, 2023.
-2. Do the same for one small bank once the v1 universe exists.
-3. Record the inputs, the formula and both values in `audits/car_hand_check.md`, matching `outputs/car_0_2.csv` to 4 decimals.
-
-**Blocked on:** WRDS access (the CRSP rows are git-ignored under the license).
-
-**Owner:** Marc.
+- **Two banks.** KEY, and BCML (BayCom Corp, $2.5bn), a small bank drawn at random with a fixed seed from the 80 regression banks under $3bn with all three event days.
+- **The spreadsheet.** `dev/build_car_hand_check.py` writes an Excel workbook with each bank's and SPY's CRSP daily returns. **Excel formulas** (SLOPE, INTERCEPT, SUM) compute the market model and the CAR, independently of our Python code. The workbook holds CRSP data, so it is git-ignored under the WRDS license.
+- **Pre-check.** Recomputing those formulas on the workbook's rows gives exactly the pipeline's values: KEY −0.334754 and BCML −0.124127, each with 251 estimation days and 3 event days.
+- **Checked in Excel.** On 2026-11-30 Lucas Koranda opened the workbook and read the formula cells. Excel gives KEY −0.334753623 and BCML −0.124127433, equal to `outputs/car_0_2_v1.csv` (difference 0 on both sheets), with 251 estimation days each. Alpha and beta also match. Signed in `audits/car_hand_check.md`.
 
 ## CP2 A3 · Fixed: the "today" screen and the hypothesis
 
