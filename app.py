@@ -20,6 +20,9 @@ sample = pd.read_csv(OUT / "analysis_sample.csv")
 latest = pd.read_csv(OUT / "today_screen.csv")
 counts = pd.read_csv(OUT / "v1_universe_counts.csv")
 regression = pd.read_csv(OUT / "regression_main.csv")
+# Step 1 is the starting universe, so its "dropped" cell is empty in the file.
+# Show it as a blank (not "None") and the other steps as whole numbers.
+counts["dropped"] = counts["dropped"].apply(lambda n: "" if pd.isna(n) else f"{n:.0f}")
 scatter_png = OUT / "figures" / "scatter_loss_vs_car.png"
 
 st.title("Bank fragility: SVB, and who's next")
