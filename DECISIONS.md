@@ -88,6 +88,11 @@ Written down and committed before the universe, the CRSP pull or any v1 regressi
 - Four tabs: Introduction, Methodology, Analysis (regression + scatter), Interactive fragility screen.
 - Decided: skip the toy CSV. Mithran (A) takes care of all dashboard work through Saturday, Nov 14, on his own schedule. Risk: the app can't show data until the real merged file exists.
 
+- **Decided (Dec 6): two live versions of the same dashboard.** The full pinned `requirements.txt` (audit A4) made Streamlit Cloud install 69 packages before every start, though `app.py` only imports pandas and streamlit.
+  - Fast version (listed first in the README): entry point `dashboard/app.py`, which runs the root `app.py`, so there is one copy of the dashboard code. Streamlit Cloud installs `dashboard/requirements.txt` (pandas and streamlit at the same pinned versions; 34 packages in all).
+  - Reproducible version: entry point `app.py`, installs the full root `requirements.txt`, unchanged. Slower to start.
+  - Trade-off: the fast version pins only its two direct packages, so their dependencies are resolved at install time. For exact versions of everything, use the root file.
+
 **Instruction for the coding agent (Claude Code):** the repo will be audited and every teammate must explain every step. Keep code short and plain Python, one clear purpose per section, a comment above each block saying what it does and why, no clever tricks or unused code. After each section, summarize in plain English what was built.
 
 ## Data work

@@ -1,0 +1,8 @@
+# Fast install for the live dashboard (Streamlit Community Cloud).
+# Streamlit Cloud reads the requirements file next to the app's entry point first,
+# so the dashboard installs only the two packages app.py imports, not the full
+# pipeline list in the root requirements.txt. Same versions as the root file.
+# Their own dependencies (pyarrow, altair, ...) are resolved at install time, so
+# for exact versions of everything use the root requirements.txt instead.
+pandas==2.2.3
+streamlit==1.67.0
