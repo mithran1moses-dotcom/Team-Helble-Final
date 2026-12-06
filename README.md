@@ -2,7 +2,11 @@
 
 **Team Helble** · Final project (Seed 6)
 
-> **Dashboard (live):** https://team-helble-final.streamlit.app/ · built from `app.py` (reads only `outputs/`), deployed from this repo's `main` branch, so it updates after each merge · run locally with `streamlit run app.py`
+> **Dashboard, fast version (use this one):** https://team-helble-fast.streamlit.app/ · entry point `dashboard/app.py`, which runs the root `app.py`, so both versions show the same dashboard · installs only `dashboard/requirements.txt` (pandas and streamlit), so it starts in seconds
+>
+> **Dashboard, reproducible version (slower to start):** https://team-helble-final.streamlit.app/ · entry point `app.py` · installs the full root `requirements.txt`, every package pinned to the exact version we tested, so it can take a few minutes to start after the app sleeps or redeploys
+>
+> Both read only `outputs/` and deploy from this repo's `main` branch, so they update after each merge. Run locally with `streamlit run app.py`.
 
 ## Question
 
@@ -81,6 +85,7 @@ temp/                       intermediate files (git-ignored, rebuilt)
 outputs/                    final datasets, tables, figures (every reported number comes from here)
 audits/                     self-audits per checkpoint, plus standalone checks (e.g. mdrm_check.md)
 app.py                      Streamlit dashboard: Introduction, Methodology, Analysis, Interactive fragility screen
+dashboard/                  fast-install entry point for the live dashboard: app.py (runs the root app.py) and a 2-package requirements.txt
 dev/                        scratch work, test helpers, and the retired yfinance script with its old price snapshot (not part of the pipeline)
 images/                     pictures used by PROPOSAL.md (dashboard mockup)
 docs/                       reference only: course instructions (docs/course/) and internal planning notes (docs/internal/)
